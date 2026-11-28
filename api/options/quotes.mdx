@@ -223,6 +223,8 @@ foreach (var quote in (await client.Options.GetQuoteAsync("AAPL271217C00250000")
   - `400 Bad Request` on a current quote (no `date`, `from` or `to`): `The 'model' parameter applies only to historical requests (date=, or from= and to=) without source=.`
   - `400 Bad Request` for an unknown name: `Invalid model. Use one of: bsm, bjs, crr, baw.`
 
+  See [Pricing Models](/api/options/pricing-models) for how the models differ and how to choose one.
+
 </TabItem>
 </Tabs>
 

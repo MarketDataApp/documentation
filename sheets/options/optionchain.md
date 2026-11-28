@@ -60,7 +60,7 @@ Fetches a current option chain, or the end-of-day option chain of a past trading
   - "vega" - The vega of the option.
   - "all" – Returns all values.
   - "noheaders" – Returns values without column headers.
-  - "bsm", "bjs", "crr", "baw" - The pricing model of the implied volatility and the greeks on a historical chain (with an **as of** date; paid plans only). Without one, American-style contracts use Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton.
+  - "bsm", "bjs", "crr", "baw" - The pricing model of the implied volatility and the greeks on a historical chain (with an **as of** date; paid plans only). Without one, American-style contracts use Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton. See [Pricing Models](/api/options/pricing-models) for how the models differ and how to choose one.
 - **expiration date** - _(OPTIONAL)_ - The expiration date of the option chain, or a range of expiration dates. Options from the selected expirations will be returned. If no value is specified, the next monthly expiration will be used.
   - "date" - A single date in YYYY-MM-DD or MM/DD/YYYY format enclosed between quotes.
   - \[date cell reference] - A cell reference to a date in Sheets.
