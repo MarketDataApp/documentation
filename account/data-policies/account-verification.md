@@ -27,26 +27,34 @@ Subscribers employed by banks, insurance companies, or other financial instituti
 
 ## Verification Process
 
-After sign-up, we verify that the information you provided matches third-party databases, including LinkedIn. We also review FINRA BrokerCheck to determine whether you hold any active securities licenses. The outcome of this review determines your professional or non-professional classification.
+After sign-up, we verify the information you provided. Our employment check compares each document you upload on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment) with the first and last name on your account and with the employer and job title on your profile. We also review FINRA BrokerCheck to determine whether you hold any active securities licenses. The outcome of this review determines your professional or non-professional classification.
+
+On a paid plan, the [onboarding page](https://dashboard.marketdata.app/marketdata/onboarding) lists the verification steps in order: your profile, the Data Use Interview (about 2 minutes of yes/no questions about how you use the data), employment verification, the email classification review, an automatic FINRA review, and the exchange agreements. Employment verification needs your profile and the interview first. The [professional status page](https://dashboard.marketdata.app/marketdata/professional-status) shows every step. On a trial or the Free Forever plan, the onboarding pages are off.
 
 Profiles with missing or incomplete information cannot be classified. Your account will not be activated for real-time data until verification is complete.
 
 ### Missing or Mismatching Information
 
-All fields are required and must match third-party databases. If your profile contains missing, incomplete, or mismatched information, we will request additional documentation — such as a CV, employment letter, or other materials that clarify your job function.
+Your name and your full home address (street, city, state/province, ZIP or postal code, and country) are required. Your employment fields depend on your status. If you work, give your employer, your job title and the employer's address. A student gives the school's name and address as the employer and "Student" as the job title. A retired or not-working member leaves the employer blank and writes the status (for example "Retired") in the job title. The employer website takes a URL or "none". The documents you upload must match your profile. If your profile contains missing, incomplete, or mismatched information, we will request additional documentation — such as a CV, employment letter, or other materials that clarify your job function.
 
 ### LinkedIn Profiles
 
-A LinkedIn profile is not required, but it is the easiest way for us to verify your employment information because it is a widely used, publicly accessible professional database. If you do not have a LinkedIn profile or prefer not to share it, just write `https://www.linkedin.com` in the form field and you can provide any of the following as an alternative:
+A LinkedIn profile is not required. No verification step reads the LinkedIn URL on your profile, and our support team does not review a LinkedIn link sent to the helpdesk. To use LinkedIn as evidence, upload a PDF export of your LinkedIn profile or a screenshot of your LinkedIn profile page on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment).
+
+If you do not have a LinkedIn profile or prefer not to use one, upload other documents there instead. The page lists the document types it accepts for your employment status. A document of any other kind does not count. If you are employed, the accepted documents include:
 
 - A current resume or CV
 - A photo of your business card showing your current job title and employer
-- A recent paystub (please redact any sensitive financial data)
-- Any other document that confirms your current employer and role
+- A paystub from the last 3 months (please redact any sensitive financial data)
+- An employment letter
+- An annual wage statement, such as a W-2, T4 or P60
+- An employee ID card
+
+A government ID confirms your identity only; it cannot confirm your employer or your role.
 
 ### Subscribers Who Are Retired or Not Currently Working
 
-If you are retired or not currently working, you must provide work history that clearly documents your most recent position. Your LinkedIn profile, resume, or CV must show all of the following:
+If you are retired or not currently working, you must provide work history that clearly documents your most recent position. Your LinkedIn profile (uploaded as a PDF export or screenshot), resume, or CV must show all of the following:
 
 - **Employer** — the name of the company or organization
 - **Job title** — the role you held
@@ -62,16 +70,15 @@ If you are self-employed or own a business, your professional status will depend
 
 You must provide at least one document that confirms what your business does. Acceptable documentation includes:
 
-- A company LinkedIn page
-- A business website
+- A page of your business website that names you as owner or principal (upload a screenshot or PDF of it)
 - A brochure or marketing materials describing your products or services
 - A business registration or filing that describes the nature of the business
 
 A self-reported business name and description alone is not sufficient. We need independent documentation that confirms the business is not involved in financial services, trading, or other activities that would classify you as a professional user under exchange rules. See [Professional Status Policy](/docs/account/data-policies/professional-status/) for details.
 
-### Verification Timeframe
+### Verification Status
 
-We will complete verification within 1 business day of you providing the required information.
+The [professional status page](https://dashboard.marketdata.app/marketdata/professional-status) shows every verification step for your account.
 
 ## Annual Review
 
