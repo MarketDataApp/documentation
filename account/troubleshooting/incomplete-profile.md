@@ -26,7 +26,7 @@ The following are examples of profile entries that will prevent verification fro
 
 ### Address
 
-- **Incomplete address** — Enter your full home address, including city, state/province, and country.
+- **Incomplete address** — A full home address is required: street, city, state/province, ZIP or postal code, and country. The profile step of onboarding stays open until your home address is complete, and employment verification waits for that step.
 
 ## Why This Is Required
 
@@ -42,9 +42,9 @@ Completing your profile and the other onboarding steps activates real-time data 
 2. Update the fields with accurate, specific information:
    - **Employer**: The full legal name of the company or organization you work for. Students write the name of their school. Leave it blank if you are retired or not working.
    - **Job Title**: Your actual role or position at that company. Students write "Student". If you are retired or not working, write that status here (e.g., "Retired").
-   - **Employer Address**: The address of your employer.
+   - **Employer Address**: The address of your employer, or of your school if you are a student.
    - **Employer Website**: A URL, or "none".
-   - **Address**: Your complete home address.
+   - **Address**: Your complete home address: street, city, state/province, ZIP or postal code, and country.
 3. Save your changes.
 
 On a paid plan, the [onboarding page](https://dashboard.marketdata.app/marketdata/onboarding) lists the remaining steps in order: the Data Use Interview (about 2 minutes of yes/no questions about how you use the data), employment verification, where you upload your documents, the email classification review, the automatic FINRA review, and the exchange agreements. Employment verification needs your profile and the interview first. The [professional status page](https://dashboard.marketdata.app/marketdata/professional-status) shows every step. On a trial or the Free Forever plan, the onboarding pages are off.
