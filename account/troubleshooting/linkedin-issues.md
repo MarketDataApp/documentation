@@ -1,55 +1,53 @@
 ---
 title: LinkedIn Profile Issues
-description: Verification stalls when a LinkedIn profile does not confirm your employer. Learn how to fix the profile or supply alternative documentation.
+description: Verification stalls when your LinkedIn file does not confirm your employer. Learn how to fix the file or upload other documents that confirm your employment.
 sidebar_position: 2
 ---
 
 ## Problem Overview
 
-Your account verification is delayed because we cannot verify your employment information from the LinkedIn profile you provided. This is one of the most common reasons for verification delays — more often than not, the profile is unusable rather than missing entirely.
+Your account verification is delayed because we cannot verify your employment from your LinkedIn information. To use LinkedIn as evidence, upload a PDF export of your LinkedIn profile, or a screenshot of your LinkedIn profile page, on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment).
 
 ## Common Scenarios
 
-- **No LinkedIn profile provided** — You entered the placeholder URL (`https://www.linkedin.com`) or left the field blank.
-- **Broken URL** — The LinkedIn link you provided does not work or leads to a page that does not exist.
-- **Company page instead of personal profile** — You provided a link to your company's LinkedIn page instead of your own. A company page tells us where you work, but not your specific role.
-- **Private profile** — Your LinkedIn profile is set to private, so we cannot view your employment history.
-- **Stub profile** — You created a LinkedIn profile to complete the sign-up form, but it does not list your employer, job title, or work history. A profile with only a name and photo is not sufficient for verification.
-- **Name mismatch** — The name on your LinkedIn profile does not match the name on your data use profile. We cannot confirm that the LinkedIn profile belongs to you if the names do not match.
-- **Employment mismatch** — The employment on your data use profile does not match what your LinkedIn profile shows. For example, you declared one employer or job title but your LinkedIn shows a different active role. We cannot confirm your declared employment when the two sources disagree.
+- **Stub profile** — Your LinkedIn file does not list your employer, job title, or work history. A file with only your name cannot confirm your employment.
+- **Name mismatch** — The name on your LinkedIn file does not match the first and last name on your account. We cannot confirm that the LinkedIn profile belongs to you if the names do not match.
+- **Employment mismatch** — The employer or job title on your LinkedIn file does not match the employer and job title on your profile. For example, you declared one employer or job title but your LinkedIn shows a different active role. We cannot confirm your declared employment when the two sources disagree.
 
 ## Why We Need This
 
-Market Data is required by the stock and options exchanges to verify the identity and employment of every paid subscriber before granting access to data. A LinkedIn profile is the fastest way for us to do this because it is a widely used, publicly accessible professional database.
+Market Data is required by the stock and options exchanges to verify the identity and employment of every paid subscriber before granting access to data. Our employment check compares each document you upload with the first and last name on your account and with the employer and job title on your profile. A LinkedIn PDF export or screenshot is one kind of document you can upload for this check.
 
-When we cannot verify your employment through LinkedIn, we need alternative documentation to complete the process. See [Account Verification Policy](/docs/account/data-policies/account-verification/) for full details.
+When your LinkedIn file does not confirm your employment, we need alternative documentation to complete the process. See [Account Verification Policy](/docs/account/data-policies/account-verification/) for full details.
 
 ## How to Fix
 
+Upload your documents on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment). That page is a step of onboarding on paid plans, and it needs your profile and the Data Use Interview first. The [onboarding page](https://dashboard.marketdata.app/marketdata/onboarding) lists the steps in order.
+
 You have two options:
 
-### Option 1: Fix Your LinkedIn Profile
+### Option 1: Upload a LinkedIn PDF Export or Screenshot
 
-Make sure your LinkedIn profile is:
+Before you export your LinkedIn profile as a PDF or take a screenshot of it, make sure it is:
 
-- **Public** (at least your employment section)
-- **Accessible** via the URL you provided
-- **A personal profile**, not a company page
-- **Consistent** — the employment shown matches what you declared on your data use profile (if a role has ended, make sure it has an end date)
-- **Matches the name** on your data use profile
-- **Complete enough** to confirm your role (more than just a name and photo)
+- **Consistent** — the employment shown matches the employer and job title on your profile (if a role has ended, make sure it has an end date)
+- **Matches the name** — the first and last name match the name on your account
+- **Complete enough** to confirm your role (it lists your employer and job title)
 
-Once updated, contact our [support helpdesk](https://www.marketdata.app/dashboard/) with a link to your profile.
+Then upload the PDF or the screenshot on the employment verification page.
 
 ### Option 2: Provide Alternative Documentation
 
-If you do not have a LinkedIn profile or prefer not to use one, you can provide any of the following:
+If you do not have a LinkedIn profile or prefer not to use one, upload other documents on the employment verification page instead. The page lists the document types it accepts for your employment status. A document of any other kind does not count. If you are employed, the accepted documents include:
 
 - A current resume or CV
 - A photo of your business card showing your current job title and employer
-- A recent paystub (please redact any sensitive financial data)
-- A company directory or website listing that shows your name and role
-- Any other document that confirms your current employer and role
+- A paystub from the last 3 months (please redact any sensitive financial data)
+- An employment letter
+- An annual wage statement, such as a W-2, T4 or P60
+- An employee ID card
+
+If you are self-employed, see [Self-Employed or Business Owner](/docs/account/troubleshooting/self-employed). A government ID confirms your identity only; it cannot confirm your employer or your role.
 
 This documentation helps us confirm your employment so we can classify your account correctly and ensure you receive the appropriate pricing for market data access.
 

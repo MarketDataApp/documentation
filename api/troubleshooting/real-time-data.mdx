@@ -263,31 +263,31 @@ else
 
 ### Step 2: Check Your Account Status
 
-After verifying that you're receiving delayed data, check your account status in the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/):
+After verifying that you're receiving delayed data, check your account status in the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/). On a paid plan, the [professional status page](https://dashboard.marketdata.app/marketdata/professional-status) shows every verification step.
 
 1. **Log into your account** at the dashboard
-2. **Navigate to the Profile section**
-3. **Check for incomplete information**:
-   - Missing contact information (name, address, email, phone)
-   - Missing employer information (company name, address, job title, LinkedIn)
-4. **Check for unsigned agreements**:
+2. **Open your [profile](https://dashboard.marketdata.app/marketdata/profile)**
+3. **Check for incomplete information** (see [Incomplete Profile](/account/troubleshooting/incomplete-profile) for what each field needs):
+   - Missing contact information (name, home address, email)
+   - Missing employer information (employer, job title, employer address, employer website)
+4. **Check for unsigned agreements** on the [exchange agreements page](https://dashboard.marketdata.app/marketdata/legal):
    - IEX agreement (for real-time stock quotes)
    - UTP agreement (for 15-minute delayed stock candles)
    - OPRA agreement (for real-time options quotes)
 
 ## Root Causes
 
-### 1. Incomplete Data Use Profile
+### 1. Incomplete Profile
 
 **Problem**: Your account profile is missing required information that prevents us from classifying you as either a professional or non-professional user.
 
 **Required Information**:
-- **Contact Information**: Name, Address, Email, Phone Number
-- **Employer Information**: Company Name, Address, Job Title, LinkedIn Profile URL
+- **Contact Information**: Name and full home address (street, city, state/province, ZIP or postal code, and country)
+- **Employer Information**: Depends on your status. If you work, give your employer, your job title and the employer's address. A student gives the school's name and address as the employer and "Student" as the job title. A retired or not-working member leaves the employer blank and writes the status (for example "Retired") in the job title. The employer website takes a URL or "none".
 
 **Impact**: When your profile is incomplete, your professional status is classified as "Unknown." Accounts with unknown status receive the most restrictive data type—historical data that's at least 1 day old—regardless of which exchange agreements you've signed.
 
-**How to Fix**: Complete all required fields in your profile at the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/). Once your profile is complete, we can classify your account and activate appropriate data access.
+**How to Fix**: Complete your [profile](https://dashboard.marketdata.app/marketdata/profile). On a paid plan, then finish the other steps on the [onboarding page](https://dashboard.marketdata.app/marketdata/onboarding). Once verification is complete, we can classify your account and activate appropriate data access.
 
 ### 2. Missing Exchange Agreements
 
@@ -310,9 +310,11 @@ After verifying that you're receiving delayed data, check your account status in
 
 **How to Fix**: Sign the appropriate exchange agreements in your dashboard:
 1. Log into the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/)
-2. Navigate to the Profile section
+2. Open the [exchange agreements page](https://dashboard.marketdata.app/marketdata/legal)
 3. Review and sign the required agreements for the data you need
-4. Wait for approval (typically processed within 1 business day)
+4. Wait for approval
+
+Only paid plans can sign the agreements. On a trial or the Free Forever plan, the page shows "Available on paid plans". A re-signing that replaces a flagged or rejected agreement is open on every plan.
 
 ### 3. Unknown Professional Status
 
@@ -323,25 +325,23 @@ After verifying that you're receiving delayed data, check your account status in
 - What plan you're on
 - Whether you're requesting real-time data
 
-**How to Fix**: Complete your data use profile with all required information. Once we can verify your information and classify your account, we can activate the appropriate data access level.
+**How to Fix**: Complete your profile and the other verification steps. Once we can verify your information and classify your account, we can activate the appropriate data access level.
 
 ## Solutions
 
-### Solution 1: Complete Your Data Use Profile
+### Solution 1: Complete Your Profile
 
 **Steps**:
 
-1. Log into the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/)
-2. Navigate to **Profile** section
-3. Ensure all required fields are completed:
-   - **Contact Information**: Name, Address, Email, Phone Number
-   - **Employer Information**: Company Name, Address, Job Title, LinkedIn Profile URL
-4. Submit the profile for verification
+1. Log into the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/) and open your [profile](https://dashboard.marketdata.app/marketdata/profile)
+2. Complete the fields listed under [Incomplete Profile](#1-incomplete-profile) above
+3. Save your profile
+4. On a paid plan, continue with the steps on the [onboarding page](https://dashboard.marketdata.app/marketdata/onboarding): the Data Use Interview, employment verification, the email classification review, the automatic FINRA review, and the exchange agreements
 
 **Verification Process**:
-- We review your account profile and verify information against third-party databases (LinkedIn, FINRA BrokerCheck)
+- Our employment check compares each document you upload on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment) with the first and last name on your account and with the employer and job title on your profile. An automatic FINRA review also runs.
 - The goal is to classify your data use as either professional or non-professional
-- Verification typically takes **1 business day**
+- The [professional status page](https://dashboard.marketdata.app/marketdata/professional-status) shows every step
 - Until verification is complete, your account cannot be activated for real-time data
 
 **Note**: Customers employed by banks, insurance companies, or other financial institutions may require additional review.
@@ -351,20 +351,19 @@ After verifying that you're receiving delayed data, check your account status in
 **Steps**:
 
 1. Log into the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/)
-2. Navigate to **Profile** section
+2. Open the [exchange agreements page](https://dashboard.marketdata.app/marketdata/legal)
 3. Review and sign the required agreements:
    - **IEX Agreement**: For real-time stock quotes
    - **UTP Agreement**: For 15-minute delayed stock candles
    - **OPRA Agreement**: For real-time options quotes
-4. Wait for approval (typically **1 business day**)
+4. Wait for approval
 
 **Important**: You must have a complete profile before exchange agreements can be activated. If your profile is incomplete, signing agreements won't enable real-time data access.
 
 ### Solution 3: Wait for Verification
 
 After completing your profile and signing agreements:
-- Allow **1 business day** for verification and approval
-- Check your dashboard for status updates
+- Check the [professional status page](https://dashboard.marketdata.app/marketdata/professional-status), which shows every verification step
 - Test your API requests after verification is complete
 
 ## Data Availability by Endpoint
@@ -394,33 +393,32 @@ Each endpoint's Data Availability section provides the canonical source of truth
 ### How to Verify Your Profile is Complete
 
 1. Log into the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/)
-2. Navigate to **Profile** section
-3. Check that all fields are filled:
+2. Open your [profile](https://dashboard.marketdata.app/marketdata/profile)
+3. Check that these fields are filled:
    - ✅ Name
-   - ✅ Address
+   - ✅ Home address (street, city, state/province, ZIP or postal code, and country)
    - ✅ Email
-   - ✅ Phone Number
-   - ✅ Company Name (if applicable)
-   - ✅ Company Address (if applicable)
-   - ✅ Job Title (if applicable)
-   - ✅ LinkedIn Profile URL (if applicable)
+   - ✅ Employer (if you work; a student writes the school's name)
+   - ✅ Job Title (or your status, such as "Retired", if you do not work)
+   - ✅ Employer Address (if you work or study)
+   - ✅ Employer Website (a URL or "none")
 
-If any fields are missing, complete them and submit your profile.
+If any fields are missing, complete them and save your profile.
 
 ### How to Verify Agreements are Signed
 
 1. Log into the [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/)
-2. Navigate to **Profile** section
+2. Open the [exchange agreements page](https://dashboard.marketdata.app/marketdata/legal)
 3. Look for agreement status indicators:
    - ✅ IEX Agreement (for stock quotes)
    - ✅ UTP Agreement (for stock candles)
    - ✅ OPRA Agreement (for options quotes)
 
-If agreements show as unsigned, review and sign them. Note that agreements may take up to 1 business day to be approved and activated.
+If agreements show as unsigned, review and sign them. Only paid plans can sign the agreements; on a trial or the Free Forever plan, the page shows "Available on paid plans".
 
 ### How to Test if Real-Time Data is Working
 
-After completing your profile and signing agreements, wait 1 business day for verification, then test:
+After completing your profile and signing agreements, and once verification is complete, test:
 
 <Tabs>
 <TabItem value="Python" label="Python" default>
@@ -708,17 +706,17 @@ await TestRealtimeDataAsync(client, "AAPL");
 **What's happening**: Your account profile is likely incomplete, or you haven't signed the required exchange agreements yet.
 
 **Solution**:
-1. Complete your data use profile with all required information
-2. Sign the appropriate exchange agreements (IEX for stock quotes, OPRA for options)
-3. Wait 1 business day for verification and approval
+1. Complete your profile
+2. On a paid plan, finish the steps on the [onboarding page](https://dashboard.marketdata.app/marketdata/onboarding), including the exchange agreements (IEX for stock quotes, OPRA for options)
+3. Wait for verification and approval; the [professional status page](https://dashboard.marketdata.app/marketdata/professional-status) shows every step
 4. Test your API requests after verification
 
-**Why it takes time**: We need to verify your information against third-party databases and get exchange approval for your agreements. This process typically takes 1 business day.
+**Why it takes time**: We need to verify your information against the documents you upload and get exchange approval for your agreements.
 
 ### Scenario 2: "I'm on a paid plan (Trader/Quant/Prime) but not getting real-time data"
 
 **What's happening**: Having a paid plan alone doesn't guarantee real-time data. You also need:
-- A complete data use profile (so we can classify your account)
+- A complete profile (so we can classify your account)
 - Signed exchange agreements (IEX, UTP, OPRA)
 - Non-professional classification (professional users get delayed/historical data)
 
@@ -764,15 +762,15 @@ await TestRealtimeDataAsync(client, "AAPL");
 **What's happening**: The verification and approval process may not be complete yet, or there may be an issue with your information.
 
 **Solution**:
-1. **Wait 1 business day** after completing your profile and signing agreements
+1. Check the [professional status page](https://dashboard.marketdata.app/marketdata/professional-status), which shows every verification step
 2. Check your dashboard for any notifications or status updates
-3. Verify your information matches third-party databases (LinkedIn, etc.)
-4. If information doesn't match, update your profile to match your LinkedIn or other professional profiles
-5. Contact support if more than 1 business day has passed
+3. Make sure the documents you uploaded match the first and last name on your account and the employer and job title on your profile
+4. If they don't match, correct your profile or upload documents that match it
+5. Contact support if the issue persists
 
 **Common issues**:
-- Profile information doesn't match LinkedIn or other databases
-- Missing required fields that weren't obvious
+- Uploaded documents don't match the name, employer or job title on your profile
+- An employer without a job title, or an incomplete home address
 - Additional verification needed for financial institution employees
 
 ## Getting Help
@@ -780,9 +778,9 @@ await TestRealtimeDataAsync(client, "AAPL");
 ### When to Contact Support
 
 Contact our support team if:
-- You've completed your profile and signed agreements but still receiving delayed data after 1 business day
+- You've completed your profile and signed agreements, and verification is complete, but you're still receiving delayed data
 - You're unsure about your professional status classification
-- Your profile information matches third-party databases but verification is still pending
+- Your uploaded documents match your profile but verification is still pending
 - You need clarification on which agreements you need for your use case
 - You've followed all steps but are still experiencing issues
 
@@ -801,7 +799,7 @@ To help us resolve your issue quickly, please include:
    - Calculated age of the data (in minutes)
 
 3. **Account status**:
-   - Whether your profile is complete (all fields filled)
+   - Whether your profile is complete
    - Which agreements you've signed (IEX, UTP, OPRA)
    - When you completed your profile and signed agreements
    - Any error messages or notifications from the dashboard
@@ -819,10 +817,10 @@ To help us resolve your issue quickly, please include:
 ## Summary
 
 Real-time data requires:
-1. ✅ **Complete data use profile** (contact + employer information)
+1. ✅ **Complete profile** (name, home address and employment information)
 2. ✅ **Signed exchange agreements** (IEX for stocks, OPRA for options, UTP for candles)
 3. ✅ **Non-professional classification** (professional users get delayed/historical data)
-4. ✅ **Verification approval** (typically 1 business day)
+4. ✅ **Verification approval** (the [professional status page](https://dashboard.marketdata.app/marketdata/professional-status) shows every step)
 
 Professional users cannot satisfy requirement 3 on a self-service plan. Real-time exchange data for professional use requires direct exchange licensing — [contact our sales team](https://www.marketdata.app/contact/) to discuss it.
 

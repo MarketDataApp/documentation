@@ -43,7 +43,7 @@ If your role does **not** involve any of the above — for example, if you work 
 
 To speed up the review, you can also provide any of the following:
 
-- A link to your **LinkedIn profile** showing your current role and responsibilities
+- A PDF export or a screenshot of your **LinkedIn profile**, uploaded on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment), showing your current role and responsibilities
 - A **resume or CV** that describes your job function
 - A **company directory listing** or job description that outlines your responsibilities
 
