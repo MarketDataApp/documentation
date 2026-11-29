@@ -18,7 +18,7 @@ These rules come directly from the exchanges and apply before we can activate ac
 
 Provide **one** of the following documents to confirm your retirement or unemployment status:
 
-1. A PDF export or a screenshot of your **LinkedIn profile**, uploaded on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment), that clearly shows your most recent role with an **end date**, or otherwise indicates that you are retired. A link to your LinkedIn profile is not enough: our support team does not review a LinkedIn link sent to the helpdesk.
+1. A PDF export or a screenshot of your **LinkedIn profile**, uploaded on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment), that clearly shows your most recent role with an **end date**, or otherwise indicates that you are retired.
 2. A **resume or CV** that includes the **end date of your last position** and indicates you are no longer working.
 3. An official **retirement letter** or documentation from your previous employer.
 4. A **pension award letter**, **Social Security benefit statement**, or other government retirement document.

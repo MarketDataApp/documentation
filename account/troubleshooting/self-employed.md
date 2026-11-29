@@ -18,7 +18,7 @@ A self-reported business name alone is not sufficient. We need to independently 
 
 ### Option 1: Upload a Page From Your Business Website
 
-Upload a screenshot or PDF of a page of your business website that names you as owner or principal. Upload it on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment). The page takes files only and does not open a link. Our support team does not review a LinkedIn link sent to the helpdesk.
+Upload a screenshot or PDF of a page of your business website that names you as owner or principal. Upload it on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment). The page takes files only and does not open a link.
 
 ### Option 2: Answer a Few Questions
 

@@ -39,7 +39,7 @@ Your name and your full home address (street, city, state/province, ZIP or posta
 
 ### LinkedIn Profiles
 
-A LinkedIn profile is not required. No verification step reads the LinkedIn URL on your profile, and our support team does not review a LinkedIn link sent to the helpdesk. To use LinkedIn as evidence, upload a PDF export of your LinkedIn profile or a screenshot of your LinkedIn profile page on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment).
+A LinkedIn profile is not required. To use LinkedIn as evidence, upload a PDF export of your LinkedIn profile or a screenshot of your LinkedIn profile page on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment).
 
 If you do not have a LinkedIn profile or prefer not to use one, upload other documents there instead. The page lists the document types it accepts for your employment status. A document of any other kind does not count. If you are employed, the accepted documents include:
 
