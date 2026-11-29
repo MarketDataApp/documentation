@@ -31,6 +31,8 @@ For your obligations under these agreements, see [Exchange Agreements](/docs/acc
 ## How to Get Your Entitlement
 
 1. **Log into your account** at [Market Data Dashboard](https://dashboard.marketdata.app/marketdata/)
-2. **Navigate to the Profile section**
+2. **Open the [exchange agreements page](https://dashboard.marketdata.app/marketdata/legal)**
 3. **Review and sign** the required agreements for the data you need
-4. **Wait for approval** (typically processed within 1 business day)
+4. **Wait for approval**
+
+Only members on a paid plan can sign the agreements. On a trial or the Free Forever plan, the page shows "Available on paid plans". A re-signing that replaces a flagged or rejected agreement is open on every plan. On a paid plan, the agreements are the last step on the [onboarding page](https://dashboard.marketdata.app/marketdata/onboarding).

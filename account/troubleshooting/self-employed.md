@@ -1,12 +1,12 @@
 ---
 title: Self-Employed or Business Owner
-description: Self-employed subscribers must show what their business does. Provide a public link, answer a few questions, or send supporting documentation.
+description: Self-employed subscribers must show what their business does. Upload a page of your business website, answer a few questions, or upload documents.
 sidebar_position: 4
 ---
 
 ## Problem Overview
 
-Your account verification is delayed because you indicated that you are self-employed or own a business, but we cannot determine what your business does. When there is no public information available about your business — no website, no LinkedIn page, no public filings describing the business activity — we need additional documentation before we can classify your account.
+Your account verification is delayed because you indicated that you are self-employed or own a business, but we cannot determine what your business does. When there is no public information available about your business — no website, no public filings describing the business activity — we need additional documentation before we can classify your account.
 
 ## Why This Is Required
 
@@ -16,16 +16,9 @@ A self-reported business name alone is not sufficient. We need to independently 
 
 ## How to Fix
 
-### Option 1: Provide a Public Link
+### Option 1: Upload a Page From Your Business Website
 
-The fastest way to resolve this is to provide a link to any public source that describes your business:
-
-- A business website
-- A company LinkedIn page
-- A business directory listing
-- A public filing that describes the nature of the business
-
-Contact our [support helpdesk](https://www.marketdata.app/dashboard/) with the link and we can typically verify your account the same day.
+Upload a screenshot or PDF of a page of your business website that names you as owner or principal. Upload it on the [employment verification page](https://dashboard.marketdata.app/marketdata/employment). The page takes files only and does not open a link. Our support team does not review a LinkedIn link sent to the helpdesk.
 
 ### Option 2: Answer a Few Questions
 
@@ -43,11 +36,13 @@ If your business is not involved in any of the above, we can typically classify 
 
 ### Option 3: Provide Supporting Documentation
 
-You can also send any document that confirms your line of business:
+You can also upload any of these documents on the employment verification page:
 
 - A business registration or filing that describes the nature of the business
 - A brochure or marketing materials describing your products or services
-- Any other document that makes clear what the business does
+- A gig worker payout statement (redact amounts, account numbers and customer details)
+
+The page lists the document types it accepts for self-employed members. A document of any other kind does not count.
 
 ## What Triggers Professional Classification
 

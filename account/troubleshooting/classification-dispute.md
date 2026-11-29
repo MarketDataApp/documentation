@@ -53,7 +53,7 @@ If you believe your role or intended use does not meet the criteria for professi
 
 - A clear description of your **day-to-day job responsibilities** (if the classification is based on your employer)
 - A description of **how you intend to use the data** (if the classification is based on commercial use)
-- Any supporting documentation — such as a LinkedIn profile, resume, or job description — that clarifies your role
+- Any supporting documentation — such as a resume or job description — that clarifies your role
 
 We will review the information and update your classification if the evidence supports it. Our goal is to classify every subscriber correctly — not to default to professional.
 
