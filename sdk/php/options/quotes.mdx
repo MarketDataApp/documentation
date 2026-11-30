@@ -125,13 +125,13 @@ foreach ($quotes->quotes as $quote) {
 ```
 Symbol: AAPL271217C00300000
 Underlying: AAPL
-Strike: $200
-Expiration: 2025-01-17
-Bid: $5.80 x 45
-Ask: $5.95 x 30
-Last: $5.85
-Volume: 1,234
-Open Interest: 15,678
+Strike: $300
+Expiration: 2027-12-17
+Bid: $85.6 x 68
+Ask: $88 x 96
+Last: $86.5
+Volume: 4
+Open Interest: 7,887
 ```
 
 </TabItem>
@@ -186,13 +186,13 @@ $client = new Client();
 // Get historical quote from a specific date
 $quotes = $client->options->quotes(
     option_symbols: 'AAPL271217C00300000',
-    date: '2024-01-15'
+    date: '2026-01-15'
 );
 
-echo "Historical Quote (2024-01-15):\n";
+echo "Historical Quote (2026-01-15):\n";
 foreach ($quotes->quotes as $quote) {
     echo "Last: $" . $quote->last . "\n";
-    echo "IV: " . number_format($quote->iv * 100, 1) . "%\n";
+    echo "IV: " . number_format($quote->implied_volatility * 100, 1) . "%\n";
 }
 ```
 
@@ -210,8 +210,8 @@ $client = new Client();
 // Get a series of historical quotes
 $quotes = $client->options->quotes(
     option_symbols: 'AAPL271217C00300000',
-    from: '2024-01-01',
-    to: '2024-01-31'
+    from: '2026-01-01',
+    to: '2026-01-31'
 );
 
 echo "Historical Price Series:\n";
@@ -222,7 +222,7 @@ foreach ($quotes->quotes as $quote) {
         "%s: Close $%.2f, IV %.1f%%\n",
         $quote->updated->format('Y-m-d'),
         $quote->last,
-        ($quote->iv ?? 0) * 100
+        ($quote->implied_volatility ?? 0) * 100
     );
 }
 ```
@@ -297,25 +297,31 @@ Represents option quote data for one or more contracts.
 ### Properties
 
 - `status` (string): Response status (`"ok"` or `"no_data"`).
-- `quotes` (array): Array of option quotes, each containing:
+- `quotes` (array): Array of `OptionQuote` objects, each containing:
   - `option_symbol` (string): OCC-formatted option symbol
   - `underlying` (string): Underlying ticker symbol
   - `expiration` (Carbon): Settlement value time, the moment the payout price is fixed. See [Option Expiration](/api/dates-and-times#option-expiration).
-  - `side` (string): "call" or "put"
+  - `side` (Side): `Side::CALL` or `Side::PUT`
   - `strike` (float): Strike price
-  - `bid` (float): Bid price
-  - `bid_size` (int): Bid size
+  - `first_traded` (Carbon): Date the option was first traded
+  - `dte` (int): Days to expiration
   - `ask` (float): Ask price
   - `ask_size` (int): Ask size
+  - `bid` (float): Bid price
+  - `bid_size` (int): Bid size
   - `mid` (float): Midpoint price
-  - `last` (float): Last trade price
+  - `last` (float|null): Last trade price
   - `volume` (int): Daily volume
   - `open_interest` (int): Open interest
+  - `underlying_price` (float): Price of the underlying at the time of the quote
+  - `in_the_money` (bool): Whether the option is in the money
+  - `intrinsic_value` (float): Intrinsic value
+  - `extrinsic_value` (float): Extrinsic value
+  - `implied_volatility` (float|null): Implied volatility
   - `delta` (float|null): Delta greek
   - `gamma` (float|null): Gamma greek
   - `theta` (float|null): Theta greek
   - `vega` (float|null): Vega greek
-  - `iv` (float|null): Implied volatility
   - `updated` (Carbon): Last update timestamp
 - `next_time` (Carbon|null): Next available data time (when status is `no_data`).
 - `prev_time` (Carbon|null): Previous available data time (when status is `no_data`).
