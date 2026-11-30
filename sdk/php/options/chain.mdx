@@ -415,6 +415,8 @@ Represents an options chain with all matching contracts.
 
 ### Properties
 
+The tabs describe a JSON response. With `Format::CSV` or `Format::HTML`, the SDK fills in none of these properties: `status` stays `"no_data"` even when the response holds data. Read the data with `getCsv()` or `getHtml()`.
+
 <Tabs>
 <TabItem value="Success" label="Success" default>
 
