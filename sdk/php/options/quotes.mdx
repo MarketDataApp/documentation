@@ -76,7 +76,7 @@ Get current or historical end-of-day quotes for one or more options contracts. W
 
   The SDK throws a [`BadStatusCodeError`](/sdk/php/errors#badstatuscodeerror) when the API rejects the model:
 
-  - `402` on a free or trial plan, or without a token.
+  - `402` on a free or trial plan, or without a token (also for an AAPL contract, the [demo symbol](/api/authentication#demo-the-api-with-no-authentication)).
   - `400` on a current quote (no `date`, `from` or `to`).
   - `400` for an unknown model name.
 
@@ -192,7 +192,7 @@ $quotes = $client->options->quotes(
 echo "Historical Quote (2026-01-15):\n";
 foreach ($quotes->quotes as $quote) {
     echo "Last: $" . $quote->last . "\n";
-    echo "IV: " . number_format($quote->implied_volatility * 100, 1) . "%\n";
+    echo "IV: " . ($quote->implied_volatility === null ? 'n/a' : number_format($quote->implied_volatility * 100, 1) . '%') . "\n";
 }
 ```
 
@@ -219,10 +219,10 @@ echo "========================\n";
 
 foreach ($quotes->quotes as $quote) {
     echo sprintf(
-        "%s: Close $%.2f, IV %.1f%%\n",
+        "%s: Close $%.2f, IV %s\n",
         $quote->updated->format('Y-m-d'),
         $quote->last,
-        ($quote->implied_volatility ?? 0) * 100
+        $quote->implied_volatility === null ? 'n/a' : sprintf('%.1f%%', $quote->implied_volatility * 100)
     );
 }
 ```
@@ -248,8 +248,8 @@ $quotes = $client->options->quotes(
 );
 
 foreach ($quotes->quotes as $quote) {
-    echo "IV: " . number_format($quote->implied_volatility * 100, 2) . "%\n";
-    echo "Delta: " . $quote->delta . "\n";
+    echo "IV: " . ($quote->implied_volatility === null ? 'n/a' : number_format($quote->implied_volatility * 100, 2) . '%') . "\n";
+    echo "Delta: " . ($quote->delta ?? 'n/a') . "\n";
 }
 ```
 

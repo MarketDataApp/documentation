@@ -196,7 +196,7 @@ Get a current or historical end-of-day options chain for an underlying ticker sy
 
   The SDK throws a [`BadStatusCodeError`](/sdk/php/errors#badstatuscodeerror) when the API rejects the model:
 
-  - `402` on a free or trial plan, or without a token.
+  - `402` on a free or trial plan, or without a token (also for the [demo symbol](/api/authentication#demo-the-api-with-no-authentication) AAPL).
   - `400` on a current chain (no `date`).
   - `400` for an unknown model name.
 
@@ -365,10 +365,10 @@ $chain = $client->options->option_chain(
 
 foreach ($chain->getAllQuotes() as $option) {
     echo sprintf(
-        "%s: IV %.1f%%, Delta %.4f\n",
+        "%s: IV %s, Delta %s\n",
         $option->option_symbol,
-        $option->implied_volatility * 100,
-        $option->delta
+        $option->implied_volatility === null ? 'n/a' : sprintf('%.1f%%', $option->implied_volatility * 100),
+        $option->delta === null ? 'n/a' : sprintf('%.4f', $option->delta)
     );
 }
 ```
@@ -455,8 +455,8 @@ Represents an options chain with all matching contracts.
 - `count()`: Returns the number of contracts across all expirations.
 - `getExpirationDates()`: Returns the expiration dates in the chain (`YYYY-MM-DD` strings).
 - `getQuotesByExpiration(string $date)`: Returns the contracts for one expiration date.
-- `getCalls()`, `getPuts()`: Return only the calls or only the puts.
-- `getByStrike(float $strike)`: Returns the contracts with one strike price.
+- `getCalls()`, `getPuts()`: Return only the calls or only the puts. The array keeps the keys of `getAllQuotes()`, so the first contract is not always at key `0`; use `array_values()` to number the keys from `0`.
+- `getByStrike(float $strike)`: Returns the contracts with one strike price. The array keeps the keys of `getAllQuotes()`, as with `getCalls()`.
 - `getStrikes()`: Returns the unique strike prices, sorted ascending.
 - `toQuotes()`: Returns the contracts as a [`Quotes`](/sdk/php/options/quotes) object.
 - `getCsv()`: Returns the raw CSV data (when using `Format::CSV`).
