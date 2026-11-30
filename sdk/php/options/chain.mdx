@@ -39,7 +39,7 @@ public function option_chain(
     bool $monthly = true,
     bool $quarterly = true,
     ?bool $non_standard = null,
-    ?int $dte = null,
+    int|string|null $dte = null,
     string|float|null $delta = null,
     ?Side $side = null,
     Range $range = Range::ALL,
@@ -55,7 +55,8 @@ public function option_chain(
     ?int $min_volume = null,
     ?bool $am = null,
     ?bool $pm = null,
-    ?Parameters $parameters = null
+    ?Parameters $parameters = null,
+    string|Model|null $model = null
 ): OptionChains
 ```
 
@@ -111,9 +112,19 @@ Get a current or historical end-of-day options chain for an underlying ticker sy
 
   Include non-standard contracts. Defaults to `false`.
 
-- `dte` (int, optional)
+- `dte` (int|string, optional)
 
-  Days to expiration. Returns the single expiration closest to this DTE.
+  Days to expiration, in the same syntax as `strike` and `delta`:
+  - Single value: `45` or `'45'` (the single expiration closest to 45 days)
+  - Multiple values: `'15,30,45'` (the closest expiration for each value)
+  - Closed interval: `'0-45'` (every expiration in the interval, both endpoints included)
+  - Open interval: `'>=30'` or `'<45'` (every expiration on one side of the bound)
+
+  Values are whole numbers of days, at most 36500. An int must be positive: the SDK throws an `InvalidArgumentException` for `0` or less. The SDK sends a string to the API as it is, so a string can use a bound of `0`. Do not use `dte` together with `from` and `to`: the API rejects that combination with a `400`. If you use `date`, `dte` counts from that date. See [Request Parameters](/api/options/chain#request-parameters) in the API reference for the full rules.
+
+  :::caution
+  A closed or open interval returns every expiration in it, and costs the same as the equivalent `from` and `to` request. See [Pricing](/api/options/chain#pricing).
+  :::
 
 - `delta` (string|float, optional)
 
@@ -170,6 +181,26 @@ Get a current or historical end-of-day options chain for an underlying ticker sy
 - `parameters` ([Parameters](/sdk/php/parameters), optional)
 
   Universal parameters for customizing the output format.
+
+- `model` (string|Model, optional)
+
+  The pricing model of the implied volatility (`implied_volatility`) and the greeks on a historical request (`date`). Paid plans only. Give a `MarketDataApp\Enums\Model` case or its string value. Without `model`, American-style contracts use Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton.
+
+  - `Model::BSM` (`'bsm'`): Black-Scholes-Merton for every contract.
+  - `Model::BJS` (`'bjs'`): Bjerksund-Stensland for American-style contracts.
+  - `Model::CRR` (`'crr'`): Cox-Ross-Rubinstein (a binomial tree) for American-style contracts.
+  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley for American-style contracts.
+  - `Model::DEFAULT` (`'default'`): the default models, the same as no `model`.
+
+  With `Model::BJS`, `Model::CRR` or `Model::BAW`, European-style contracts use Black-Scholes-Merton.
+
+  The SDK throws a [`BadStatusCodeError`](/sdk/php/errors#badstatuscodeerror) when the API rejects the model:
+
+  - `402` on a free or trial plan, or without a token.
+  - `400` on a current chain (no `date`).
+  - `400` for an unknown model name.
+
+  See [How to Choose an Option Pricing Model](https://www.marketdata.app/education/options/option-pricing-models/) for how the models differ and how to choose one.
 
 ### Returns
 
@@ -305,6 +336,41 @@ foreach ($chain->options as $option) {
         $option->volume,
         $option->open_interest,
         $spread
+    );
+}
+```
+
+</TabItem>
+
+<TabItem value="Example (Pricing Model)" label="Example (Pricing Model)">
+
+```php
+<?php
+
+use MarketDataApp\Client;
+use MarketDataApp\Enums\Model;
+use MarketDataApp\Enums\Side;
+
+$client = new Client();
+
+// Historical chain: calls 30 to 60 days out, with implied
+// volatility and greeks from the Cox-Ross-Rubinstein model
+// (paid plans only)
+$chain = $client->options->option_chain(
+    symbol: 'AAPL',
+    date: '2026-01-15',
+    dte: '30-60',
+    side: Side::CALL,
+    strike_limit: 2,
+    model: Model::CRR
+);
+
+foreach ($chain->getAllQuotes() as $option) {
+    echo sprintf(
+        "%s: IV %.1f%%, Delta %.4f\n",
+        $option->option_symbol,
+        $option->implied_volatility * 100,
+        $option->delta
     );
 }
 ```

@@ -33,7 +33,8 @@ public function quotes(
     ?string $date = null,
     ?string $from = null,
     ?string $to = null,
-    ?Parameters $parameters = null
+    ?Parameters $parameters = null,
+    string|Model|null $model = null
 ): Quotes
 ```
 
@@ -61,6 +62,26 @@ Get current or historical end-of-day quotes for one or more options contracts. W
 
   Universal parameters for customizing the output format.
 
+- `model` (string|Model, optional)
+
+  The pricing model of the implied volatility (`implied_volatility`) and the greeks on a historical request (`date`, or `from` and `to`). Paid plans only. Give a `MarketDataApp\Enums\Model` case or its string value. Without `model`, American-style contracts use Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton.
+
+  - `Model::BSM` (`'bsm'`): Black-Scholes-Merton for every contract.
+  - `Model::BJS` (`'bjs'`): Bjerksund-Stensland for American-style contracts.
+  - `Model::CRR` (`'crr'`): Cox-Ross-Rubinstein (a binomial tree) for American-style contracts.
+  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley for American-style contracts.
+  - `Model::DEFAULT` (`'default'`): the default models, the same as no `model`.
+
+  With `Model::BJS`, `Model::CRR` or `Model::BAW`, European-style contracts use Black-Scholes-Merton.
+
+  The SDK throws a [`BadStatusCodeError`](/sdk/php/errors#badstatuscodeerror) when the API rejects the model:
+
+  - `402` on a free or trial plan, or without a token.
+  - `400` on a current quote (no `date`, `from` or `to`).
+  - `400` for an unknown model name.
+
+  See [How to Choose an Option Pricing Model](https://www.marketdata.app/education/options/option-pricing-models/) for how the models differ and how to choose one.
+
 ### Returns
 
 - `Quotes`
@@ -71,6 +92,7 @@ Get current or historical end-of-day quotes for one or more options contracts. W
 
 - For multiple symbols, the SDK uses concurrent requests for optimal throughput.
 - Failed requests for individual symbols are tolerated - the response includes data from successful requests.
+- With multiple symbols, the SDK sends `model` on every per-symbol request, in JSON and in CSV format. A rejected model fails every request, so the SDK throws the first error.
 
 <Tabs>
 <TabItem value="Example (Single Symbol)" label="Example (Single Symbol)">
@@ -202,6 +224,32 @@ foreach ($quotes->quotes as $quote) {
         $quote->last,
         ($quote->iv ?? 0) * 100
     );
+}
+```
+
+</TabItem>
+
+<TabItem value="Example (Pricing Model)" label="Example (Pricing Model)">
+
+```php
+<?php
+
+use MarketDataApp\Client;
+use MarketDataApp\Enums\Model;
+
+$client = new Client();
+
+// Historical quote with implied volatility and greeks
+// from the Cox-Ross-Rubinstein model (paid plans only)
+$quotes = $client->options->quotes(
+    option_symbols: 'AAPL271217C00250000',
+    date: '2026-01-15',
+    model: Model::CRR
+);
+
+foreach ($quotes->quotes as $quote) {
+    echo "IV: " . number_format($quote->implied_volatility * 100, 2) . "%\n";
+    echo "Delta: " . $quote->delta . "\n";
 }
 ```
 
