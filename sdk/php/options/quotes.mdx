@@ -33,7 +33,8 @@ public function quotes(
     ?string $date = null,
     ?string $from = null,
     ?string $to = null,
-    ?Parameters $parameters = null
+    ?Parameters $parameters = null,
+    string|Model|null $model = null
 ): Quotes
 ```
 
@@ -61,6 +62,26 @@ Get current or historical end-of-day quotes for one or more options contracts. W
 
   Universal parameters for customizing the output format.
 
+- `model` (string|Model, optional)
+
+  The pricing model of the implied volatility (`implied_volatility`) and the greeks on a historical request (`date`, or `from` and `to`). Paid plans only. Give a `MarketDataApp\Enums\Model` case or its string value. Without `model`, American-style contracts use Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton.
+
+  - `Model::BSM` (`'bsm'`): Black-Scholes-Merton for every contract.
+  - `Model::BJS` (`'bjs'`): Bjerksund-Stensland for American-style contracts.
+  - `Model::CRR` (`'crr'`): Cox-Ross-Rubinstein (a binomial tree) for American-style contracts.
+  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley (a quadratic approximation) for American-style contracts.
+  - `Model::DEFAULT` (`'default'`): the default models, the same as no `model`.
+
+  With `Model::BJS`, `Model::CRR` or `Model::BAW`, European-style contracts use Black-Scholes-Merton.
+
+  The SDK throws a [`BadStatusCodeError`](/sdk/php/errors#badstatuscodeerror) when the API rejects the model:
+
+  - `402` on a free or trial plan, or without a token (also for an AAPL contract, the [demo symbol](/api/authentication#demo-the-api-with-no-authentication)).
+  - `400` on a current quote (no `date`, `from` or `to`).
+  - `400` for an unknown model name.
+
+  See [How to Choose an Option Pricing Model](https://www.marketdata.app/education/options/option-pricing-models/) for how the models differ and how to choose one.
+
 ### Returns
 
 - `Quotes`
@@ -71,6 +92,8 @@ Get current or historical end-of-day quotes for one or more options contracts. W
 
 - For multiple symbols, the SDK uses concurrent requests for optimal throughput.
 - Failed requests for individual symbols are tolerated - the response includes data from successful requests.
+- With multiple symbols in CSV format, the CSV leaves out each symbol that failed or has no data, and `errors` stays empty. When no symbol returns CSV rows, the SDK throws an exception: the first failure, or an `ApiException` when no symbol has data.
+- With multiple symbols, the SDK sends `model` on every per-symbol request, in JSON and in CSV format. A rejected model fails every request, so the SDK throws the first error.
 
 <Tabs>
 <TabItem value="Example (Single Symbol)" label="Example (Single Symbol)">
@@ -103,13 +126,13 @@ foreach ($quotes->quotes as $quote) {
 ```
 Symbol: AAPL271217C00300000
 Underlying: AAPL
-Strike: $200
-Expiration: 2025-01-17
-Bid: $5.80 x 45
-Ask: $5.95 x 30
-Last: $5.85
-Volume: 1,234
-Open Interest: 15,678
+Strike: $300
+Expiration: 2027-12-17
+Bid: $85.6 x 68
+Ask: $88 x 96
+Last: $86.5
+Volume: 4
+Open Interest: 7,887
 ```
 
 </TabItem>
@@ -164,13 +187,13 @@ $client = new Client();
 // Get historical quote from a specific date
 $quotes = $client->options->quotes(
     option_symbols: 'AAPL271217C00300000',
-    date: '2024-01-15'
+    date: '2026-01-15'
 );
 
-echo "Historical Quote (2024-01-15):\n";
+echo "Historical Quote (2026-01-15):\n";
 foreach ($quotes->quotes as $quote) {
     echo "Last: $" . $quote->last . "\n";
-    echo "IV: " . number_format($quote->iv * 100, 1) . "%\n";
+    echo "IV: " . ($quote->implied_volatility === null ? 'n/a' : number_format($quote->implied_volatility * 100, 1) . '%') . "\n";
 }
 ```
 
@@ -188,8 +211,8 @@ $client = new Client();
 // Get a series of historical quotes
 $quotes = $client->options->quotes(
     option_symbols: 'AAPL271217C00300000',
-    from: '2024-01-01',
-    to: '2024-01-31'
+    from: '2026-01-01',
+    to: '2026-01-31'
 );
 
 echo "Historical Price Series:\n";
@@ -197,11 +220,37 @@ echo "========================\n";
 
 foreach ($quotes->quotes as $quote) {
     echo sprintf(
-        "%s: Close $%.2f, IV %.1f%%\n",
+        "%s: Close $%.2f, IV %s\n",
         $quote->updated->format('Y-m-d'),
         $quote->last,
-        ($quote->iv ?? 0) * 100
+        $quote->implied_volatility === null ? 'n/a' : sprintf('%.1f%%', $quote->implied_volatility * 100)
     );
+}
+```
+
+</TabItem>
+
+<TabItem value="Example (Pricing Model)" label="Example (Pricing Model)">
+
+```php
+<?php
+
+use MarketDataApp\Client;
+use MarketDataApp\Enums\Model;
+
+$client = new Client();
+
+// Historical quote with implied volatility and greeks
+// from the Cox-Ross-Rubinstein model (paid plans only)
+$quotes = $client->options->quotes(
+    option_symbols: 'AAPL271217C00250000',
+    date: '2026-01-15',
+    model: Model::CRR
+);
+
+foreach ($quotes->quotes as $quote) {
+    echo "IV: " . ($quote->implied_volatility === null ? 'n/a' : number_format($quote->implied_volatility * 100, 2) . '%') . "\n";
+    echo "Delta: " . ($quote->delta ?? 'n/a') . "\n";
 }
 ```
 
@@ -248,30 +297,60 @@ Represents option quote data for one or more contracts.
 
 ### Properties
 
-- `status` (string): Response status (`"ok"` or `"no_data"`).
-- `quotes` (array): Array of option quotes, each containing:
+The tabs describe a JSON response. With `Format::CSV` or `Format::HTML`, the SDK fills in none of these properties: `status` stays `"no_data"` even when the response holds data. Read the data with `getCsv()` or `getHtml()`. For several symbols in CSV format, see [Notes](#notes).
+
+<Tabs>
+<TabItem value="Success" label="Success" default>
+
+- `status` (string): Always `"ok"`. With several symbols, at least one symbol has quotes.
+- `quotes` (array): Array of `OptionQuote` objects, each containing:
   - `option_symbol` (string): OCC-formatted option symbol
   - `underlying` (string): Underlying ticker symbol
   - `expiration` (Carbon): Settlement value time, the moment the payout price is fixed. See [Option Expiration](/api/dates-and-times#option-expiration).
-  - `side` (string): "call" or "put"
+  - `side` (Side): `Side::CALL` or `Side::PUT`
   - `strike` (float): Strike price
-  - `bid` (float): Bid price
-  - `bid_size` (int): Bid size
+  - `first_traded` (Carbon): Date the option was first traded
+  - `dte` (int): Days to expiration
   - `ask` (float): Ask price
   - `ask_size` (int): Ask size
+  - `bid` (float): Bid price
+  - `bid_size` (int): Bid size
   - `mid` (float): Midpoint price
-  - `last` (float): Last trade price
+  - `last` (float|null): Last trade price
   - `volume` (int): Daily volume
   - `open_interest` (int): Open interest
+  - `underlying_price` (float): Price of the underlying at the time of the quote
+  - `in_the_money` (bool): Whether the option is in the money
+  - `intrinsic_value` (float): Intrinsic value
+  - `extrinsic_value` (float): Extrinsic value
+  - `implied_volatility` (float|null): Implied volatility
   - `delta` (float|null): Delta greek
   - `gamma` (float|null): Gamma greek
   - `theta` (float|null): Theta greek
   - `vega` (float|null): Vega greek
-  - `iv` (float|null): Implied volatility
   - `updated` (Carbon): Last update timestamp
-- `next_time` (Carbon|null): Next available data time (when status is `no_data`).
-- `prev_time` (Carbon|null): Previous available data time (when status is `no_data`).
-- `errors` (array): Map of symbol => error message for failed requests (multi-symbol only).
+
+</TabItem>
+<TabItem value="NoData" label="No Data">
+
+- `status` (string): Always `"no_data"`. The API has no quotes for the request. With several symbols, no symbol has quotes.
+- `quotes` (array): An empty array.
+- `next_time` (Carbon|null): The time of the next data, when the requested period has no data but a later period has. Otherwise `null`. With several symbols, the earliest of these times.
+- `prev_time` (Carbon|null): The time of the previous data, when the requested period has no data but an earlier period has. Otherwise `null`. With several symbols, the latest of these times.
+
+</TabItem>
+<TabItem value="Error" label="Error">
+
+With one symbol, or when the request for every symbol fails, the SDK returns no `Quotes` object. It throws an exception. See [Error Handling](/sdk/php/errors).
+
+With several symbols, when only some requests fail, the SDK returns a `Quotes` object with the quotes of the other symbols, and:
+
+- `errors` (array): A map from each symbol that failed to its error message.
+
+The `status` of that object is `"ok"` when at least one other symbol has quotes, and `"no_data"` when none has.
+
+</TabItem>
+</Tabs>
 
 ### Methods
 
