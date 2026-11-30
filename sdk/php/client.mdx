@@ -181,6 +181,12 @@ try {
 
 See [Error Handling](/sdk/php/errors) for details on exception types.
 
+## Timeouts
+
+Since v1.2.0, the default HTTP client gives up on each attempt of a request after 99 seconds, or after 2 seconds when it cannot open a connection. Before v1.2.0 it had no timeout. A request that times out is retried like any other network failure, up to three attempts in total, and when every attempt times out the SDK throws a [`RequestError`](/sdk/php/errors#requesterror). So one call can take about five minutes before it fails. No option or environment variable changes these values.
+
+To use other timeouts, pass your own client to `setGuzzle()`, as shown in [Custom HTTP Client](#custom-http-client). When you create a client with a token, `new Client()` sends one request to check the token. That request always uses the default timeouts, because `setGuzzle()` can only run after the client exists.
+
 ## Custom HTTP Client
 
 Inject a custom Guzzle client for advanced use cases:
@@ -195,12 +201,18 @@ $client = new Client();
 
 // Set custom Guzzle client with custom configuration
 $guzzle = new GuzzleClient([
+    'base_uri' => 'https://api.marketdata.app/',
     'timeout' => 30,
     'connect_timeout' => 5,
 ]);
 
 $client->setGuzzle($guzzle);
 ```
+
+The SDK uses this client as given:
+
+- Set `base_uri` to `https://api.marketdata.app/`. The SDK sends each request as a path relative to it, so without it every request fails with a `RequestError`.
+- The client's `timeout` and `connect_timeout` settings replace the default client's 99-second and 2-second timeouts.
 
 ## Next Steps
 
