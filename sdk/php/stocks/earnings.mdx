@@ -134,13 +134,15 @@ echo "========================\n";
 foreach ($earnings->earnings as $report) {
     $surprise = $report->surprise_eps ?? 0;
     $surpriseIndicator = $surprise > 0 ? '↑' : ($surprise < 0 ? '↓' : '-');
+    $reported = $report->reported_eps !== null ? sprintf('$%.2f', $report->reported_eps) : 'N/A';
+    $estimated = $report->estimated_eps !== null ? sprintf('$%.2f', $report->estimated_eps) : 'N/A';
 
     echo sprintf(
-        "Q%s %s: EPS $%.2f (Est: $%.2f) %s\n",
+        "Q%s %s: EPS %s (Est: %s) %s\n",
         $report->fiscal_quarter ?? '?',
         $report->fiscal_year ?? '?',
-        $report->reported_eps ?? 0,
-        $report->estimated_eps ?? 0,
+        $reported,
+        $estimated,
         $surpriseIndicator
     );
 }
@@ -168,11 +170,11 @@ echo "Last 4 Quarterly Earnings:\n";
 
 foreach ($earnings->earnings as $report) {
     echo sprintf(
-        "%s: Q%s FY%s - $%.2f EPS\n",
+        "%s: Q%s FY%s - %s EPS\n",
         $report->report_date->format('Y-m-d'),
         $report->fiscal_quarter ?? '?',
         $report->fiscal_year ?? '?',
-        $report->reported_eps ?? 0
+        $report->reported_eps !== null ? sprintf('$%.2f', $report->reported_eps) : 'N/A'
     );
 }
 ```
@@ -236,7 +238,7 @@ Represents a single earnings report.
 - `report_time` (string|null): Time of day for the report ("before open", "after close", or "during market hours"). Null for an upcoming report when only its day is known.
 - `currency` (string|null): The currency of the earnings report.
 - `reported_eps` (float|null): Actual reported EPS. Typically non-GAAP unless the company does not report non-GAAP earnings. Null for future reports.
-- `estimated_eps` (float|null): The average consensus EPS estimate by Wall Street analysts.
+- `estimated_eps` (float|null): The average consensus EPS estimate by Wall Street analysts. Null when no consensus estimate is available.
 - `surprise_eps` (float|null): The difference between reported EPS and estimated EPS.
 - `surprise_eps_pct` (float|null): The percentage difference between reported and estimated EPS.
 - `updated` (Carbon): The date/time the earnings data was last updated.
