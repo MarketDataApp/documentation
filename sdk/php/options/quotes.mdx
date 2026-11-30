@@ -69,7 +69,7 @@ Get current or historical end-of-day quotes for one or more options contracts. W
   - `Model::BSM` (`'bsm'`): Black-Scholes-Merton for every contract.
   - `Model::BJS` (`'bjs'`): Bjerksund-Stensland for American-style contracts.
   - `Model::CRR` (`'crr'`): Cox-Ross-Rubinstein (a binomial tree) for American-style contracts.
-  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley for American-style contracts.
+  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley (a quadratic approximation) for American-style contracts.
   - `Model::DEFAULT` (`'default'`): the default models, the same as no `model`.
 
   With `Model::BJS`, `Model::CRR` or `Model::BAW`, European-style contracts use Black-Scholes-Merton.
@@ -92,6 +92,7 @@ Get current or historical end-of-day quotes for one or more options contracts. W
 
 - For multiple symbols, the SDK uses concurrent requests for optimal throughput.
 - Failed requests for individual symbols are tolerated - the response includes data from successful requests.
+- With multiple symbols in CSV format, the CSV leaves out each symbol that failed or has no data, and `errors` stays empty. When no symbol returns CSV rows, the SDK throws an exception: the first failure, or an `ApiException` when no symbol has data.
 - With multiple symbols, the SDK sends `model` on every per-symbol request, in JSON and in CSV format. A rejected model fails every request, so the SDK throws the first error.
 
 <Tabs>
@@ -296,7 +297,12 @@ Represents option quote data for one or more contracts.
 
 ### Properties
 
-- `status` (string): Response status (`"ok"` or `"no_data"`).
+The tabs describe a JSON response. With `Format::CSV` or `Format::HTML`, the SDK fills in none of these properties: `status` stays `"no_data"` even when the response holds data. Read the data with `getCsv()` or `getHtml()`. For several symbols in CSV format, see [Notes](#notes).
+
+<Tabs>
+<TabItem value="Success" label="Success" default>
+
+- `status` (string): Always `"ok"`. With several symbols, at least one symbol has quotes.
 - `quotes` (array): Array of `OptionQuote` objects, each containing:
   - `option_symbol` (string): OCC-formatted option symbol
   - `underlying` (string): Underlying ticker symbol
@@ -323,9 +329,28 @@ Represents option quote data for one or more contracts.
   - `theta` (float|null): Theta greek
   - `vega` (float|null): Vega greek
   - `updated` (Carbon): Last update timestamp
-- `next_time` (Carbon|null): Next available data time (when status is `no_data`).
-- `prev_time` (Carbon|null): Previous available data time (when status is `no_data`).
-- `errors` (array): Map of symbol => error message for failed requests (multi-symbol only).
+
+</TabItem>
+<TabItem value="NoData" label="No Data">
+
+- `status` (string): Always `"no_data"`. The API has no quotes for the request. With several symbols, no symbol has quotes.
+- `quotes` (array): An empty array.
+- `next_time` (Carbon|null): The time of the next data, when the requested period has no data but a later period has. Otherwise `null`. With several symbols, the earliest of these times.
+- `prev_time` (Carbon|null): The time of the previous data, when the requested period has no data but an earlier period has. Otherwise `null`. With several symbols, the latest of these times.
+
+</TabItem>
+<TabItem value="Error" label="Error">
+
+With one symbol, or when the request for every symbol fails, the SDK returns no `Quotes` object. It throws an exception. See [Error Handling](/sdk/php/errors).
+
+With several symbols, when only some requests fail, the SDK returns a `Quotes` object with the quotes of the other symbols, and:
+
+- `errors` (array): A map from each symbol that failed to its error message.
+
+The `status` of that object is `"ok"` when at least one other symbol has quotes, and `"no_data"` when none has.
+
+</TabItem>
+</Tabs>
 
 ### Methods
 
