@@ -122,10 +122,6 @@ Get a current or historical end-of-day options chain for an underlying ticker sy
 
   Values are whole numbers of days, at most 36500. An int must be positive: the SDK throws an `InvalidArgumentException` for `0` or less. The SDK sends a string to the API as it is, so a string can use a bound of `0`. Do not use `dte` together with `from` and `to`: the API rejects that combination with a `400`. If you use `date`, `dte` counts from that date. See [Request Parameters](/api/options/chain#request-parameters) in the API reference for the full rules.
 
-  :::caution
-  A closed or open interval returns every expiration in it, and costs the same as the equivalent `from` and `to` request. See [Pricing](/api/options/chain#pricing).
-  :::
-
 - `delta` (string|float, optional)
 
   Filter by delta:
@@ -189,7 +185,7 @@ Get a current or historical end-of-day options chain for an underlying ticker sy
   - `Model::BSM` (`'bsm'`): Black-Scholes-Merton for every contract.
   - `Model::BJS` (`'bjs'`): Bjerksund-Stensland for American-style contracts.
   - `Model::CRR` (`'crr'`): Cox-Ross-Rubinstein (a binomial tree) for American-style contracts.
-  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley for American-style contracts.
+  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley (a quadratic approximation) for American-style contracts.
   - `Model::DEFAULT` (`'default'`): the default models, the same as no `model`.
 
   With `Model::BJS`, `Model::CRR` or `Model::BAW`, European-style contracts use Black-Scholes-Merton.
@@ -419,9 +415,10 @@ Represents an options chain with all matching contracts.
 
 ### Properties
 
-- `status` (string): Response status (`"ok"` or `"no_data"`).
-- `next_time` (Carbon|null): Next available data time (when status is `no_data`).
-- `prev_time` (Carbon|null): Previous available data time (when status is `no_data`).
+<Tabs>
+<TabItem value="Success" label="Success" default>
+
+- `status` (string): Always `"ok"`.
 - `option_chains` (array): The option contracts grouped by expiration date. Each key is a date in `YYYY-MM-DD` format, and each value is an array of `OptionQuote` objects. Each `OptionQuote` contains:
   - `option_symbol` (string): OCC-formatted option symbol
   - `underlying` (string): Underlying ticker symbol
@@ -448,6 +445,22 @@ Represents an options chain with all matching contracts.
   - `theta` (float|null): Theta greek
   - `vega` (float|null): Vega greek
   - `updated` (Carbon): Last update timestamp
+
+</TabItem>
+<TabItem value="NoData" label="No Data">
+
+- `status` (string): Always `"no_data"`. The API has no option contracts for the request.
+- `option_chains` (array): An empty array.
+- `next_time` (Carbon|null): The time of the next data, when the requested period has no data but a later period has. Otherwise `null`.
+- `prev_time` (Carbon|null): The time of the previous data, when the requested period has no data but an earlier period has. Otherwise `null`.
+
+</TabItem>
+<TabItem value="Error" label="Error">
+
+The SDK returns no `OptionChains` object. It throws an exception. See [Error Handling](/sdk/php/errors).
+
+</TabItem>
+</Tabs>
 
 ### Methods
 

@@ -212,7 +212,7 @@ foreach (var quote in (await client.Options.GetQuoteAsync("AAPL271217C00250000")
   - `bsm`: Black-Scholes-Merton for every contract.
   - `bjs`: Bjerksund-Stensland for American-style contracts.
   - `crr`: Cox-Ross-Rubinstein (a binomial tree) for American-style contracts.
-  - `baw`: Barone-Adesi-Whaley for American-style contracts.
+  - `baw`: Barone-Adesi-Whaley (a quadratic approximation) for American-style contracts.
   - `default`: the default models, the same as no `model`.
 
   With `bjs`, `crr` or `baw`, European-style contracts use Black-Scholes-Merton.
