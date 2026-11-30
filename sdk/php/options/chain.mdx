@@ -39,7 +39,7 @@ public function option_chain(
     bool $monthly = true,
     bool $quarterly = true,
     ?bool $non_standard = null,
-    ?int $dte = null,
+    int|string|null $dte = null,
     string|float|null $delta = null,
     ?Side $side = null,
     Range $range = Range::ALL,
@@ -55,7 +55,8 @@ public function option_chain(
     ?int $min_volume = null,
     ?bool $am = null,
     ?bool $pm = null,
-    ?Parameters $parameters = null
+    ?Parameters $parameters = null,
+    string|Model|null $model = null
 ): OptionChains
 ```
 
@@ -111,9 +112,19 @@ Get a current or historical end-of-day options chain for an underlying ticker sy
 
   Include non-standard contracts. Defaults to `false`.
 
-- `dte` (int, optional)
+- `dte` (int|string, optional)
 
-  Days to expiration. Returns the single expiration closest to this DTE.
+  Days to expiration, in the same syntax as `strike` and `delta`:
+  - Single value: `45` or `'45'` (the single expiration closest to 45 days)
+  - Multiple values: `'15,30,45'` (the closest expiration for each value)
+  - Closed interval: `'0-45'` (every expiration in the interval, both endpoints included)
+  - Open interval: `'>=30'` or `'<45'` (every expiration on one side of the bound)
+
+  Values are whole numbers of days, at most 36500. An int must be positive: the SDK throws an `InvalidArgumentException` for `0` or less. The SDK sends a string to the API as it is, so a string can use a bound of `0`. Do not use `dte` together with `from` and `to`: the API rejects that combination with a `400`. If you use `date`, `dte` counts from that date. See [Request Parameters](/api/options/chain#request-parameters) in the API reference for the full rules.
+
+  :::caution
+  A closed or open interval returns every expiration in it, and costs the same as the equivalent `from` and `to` request. See [Pricing](/api/options/chain#pricing).
+  :::
 
 - `delta` (string|float, optional)
 
@@ -171,6 +182,26 @@ Get a current or historical end-of-day options chain for an underlying ticker sy
 
   Universal parameters for customizing the output format.
 
+- `model` (string|Model, optional)
+
+  The pricing model of the implied volatility (`implied_volatility`) and the greeks on a historical request (`date`). Paid plans only. Give a `MarketDataApp\Enums\Model` case or its string value. Without `model`, American-style contracts use Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton.
+
+  - `Model::BSM` (`'bsm'`): Black-Scholes-Merton for every contract.
+  - `Model::BJS` (`'bjs'`): Bjerksund-Stensland for American-style contracts.
+  - `Model::CRR` (`'crr'`): Cox-Ross-Rubinstein (a binomial tree) for American-style contracts.
+  - `Model::BAW` (`'baw'`): Barone-Adesi-Whaley for American-style contracts.
+  - `Model::DEFAULT` (`'default'`): the default models, the same as no `model`.
+
+  With `Model::BJS`, `Model::CRR` or `Model::BAW`, European-style contracts use Black-Scholes-Merton.
+
+  The SDK throws a [`BadStatusCodeError`](/sdk/php/errors#badstatuscodeerror) when the API rejects the model:
+
+  - `402` on a free or trial plan, or without a token (also for the [demo symbol](/api/authentication#demo-the-api-with-no-authentication) AAPL).
+  - `400` on a current chain (no `date`).
+  - `400` for an unknown model name.
+
+  See [How to Choose an Option Pricing Model](https://www.marketdata.app/education/options/option-pricing-models/) for how the models differ and how to choose one.
+
 ### Returns
 
 - `OptionChains`
@@ -192,10 +223,10 @@ $chain = $client->options->option_chain('AAPL');
 
 echo "AAPL Options Chain\n";
 echo "==================\n";
-echo "Total contracts: " . count($chain->options) . "\n\n";
+echo "Total contracts: " . $chain->count() . "\n\n";
 
 // Display first few contracts
-foreach (array_slice($chain->options, 0, 5) as $option) {
+foreach (array_slice($chain->getAllQuotes(), 0, 5) as $option) {
     echo sprintf(
         "%s: Bid $%.2f / Ask $%.2f (Vol: %d, OI: %d)\n",
         $option->option_symbol,
@@ -219,17 +250,17 @@ use MarketDataApp\Enums\Side;
 
 $client = new Client();
 
-// Get only calls expiring in January 2025
+// Get only calls expiring in December 2027
 $chain = $client->options->option_chain(
     symbol: 'AAPL',
-    expiration: '2025-01-17',
+    expiration: '2027-12-17',
     side: Side::CALL
 );
 
-echo "AAPL Calls for Jan 17, 2025:\n";
+echo "AAPL Calls for Dec 17, 2027:\n";
 echo "============================\n";
 
-foreach ($chain->options as $option) {
+foreach ($chain->getAllQuotes() as $option) {
     echo sprintf(
         "Strike $%.2f: Bid $%.2f / Ask $%.2f\n",
         $option->strike,
@@ -247,14 +278,13 @@ foreach ($chain->options as $option) {
 <?php
 
 use MarketDataApp\Client;
-use MarketDataApp\Enums\Range;
 
 $client = new Client();
 
 // Get at-the-money options closest to 50 delta
 $chain = $client->options->option_chain(
     symbol: 'SPY',
-    expiration: '2025-01-17',
+    expiration: '2027-12-17',
     delta: 0.50,
     strike_limit: 5
 );
@@ -262,8 +292,8 @@ $chain = $client->options->option_chain(
 echo "SPY ATM Options (near 50 delta):\n";
 echo "================================\n";
 
-foreach ($chain->options as $option) {
-    $type = str_contains($option->option_symbol, 'C') ? 'CALL' : 'PUT';
+foreach ($chain->getAllQuotes() as $option) {
+    $type = strtoupper($option->side->value);
     echo sprintf(
         "%s $%.2f: $%.2f (Delta: %.2f)\n",
         $type,
@@ -285,10 +315,9 @@ use MarketDataApp\Client;
 
 $client = new Client();
 
-// Get liquid options with tight spreads
+// Get liquid options with tight spreads in the next monthly expiration
 $chain = $client->options->option_chain(
     symbol: 'AAPL',
-    expiration: '2025-01-17',
     min_volume: 100,
     min_open_interest: 1000,
     max_bid_ask_spread: 0.10
@@ -297,7 +326,7 @@ $chain = $client->options->option_chain(
 echo "Liquid AAPL Options:\n";
 echo "====================\n";
 
-foreach ($chain->options as $option) {
+foreach ($chain->getAllQuotes() as $option) {
     $spread = $option->ask - $option->bid;
     echo sprintf(
         "%s: Vol %d, OI %d, Spread $%.2f\n",
@@ -305,6 +334,41 @@ foreach ($chain->options as $option) {
         $option->volume,
         $option->open_interest,
         $spread
+    );
+}
+```
+
+</TabItem>
+
+<TabItem value="Example (Pricing Model)" label="Example (Pricing Model)">
+
+```php
+<?php
+
+use MarketDataApp\Client;
+use MarketDataApp\Enums\Model;
+use MarketDataApp\Enums\Side;
+
+$client = new Client();
+
+// Historical chain: calls 30 to 60 days out, with implied
+// volatility and greeks from the Cox-Ross-Rubinstein model
+// (paid plans only)
+$chain = $client->options->option_chain(
+    symbol: 'AAPL',
+    date: '2026-01-15',
+    dte: '30-60',
+    side: Side::CALL,
+    strike_limit: 2,
+    model: Model::CRR
+);
+
+foreach ($chain->getAllQuotes() as $option) {
+    echo sprintf(
+        "%s: IV %s, Delta %s\n",
+        $option->option_symbol,
+        $option->implied_volatility === null ? 'n/a' : sprintf('%.1f%%', $option->implied_volatility * 100),
+        $option->delta === null ? 'n/a' : sprintf('%.4f', $option->delta)
     );
 }
 ```
@@ -326,7 +390,7 @@ $client = new Client();
 // Get chain as CSV
 $chain = $client->options->option_chain(
     symbol: 'AAPL',
-    expiration: '2025-01-17',
+    expiration: '2027-12-17',
     side: Side::CALL,
     strike_limit: 10,
     parameters: new Parameters(format: Format::CSV)
@@ -345,7 +409,9 @@ echo $chain->getCsv();
 class OptionChains extends ResponseBase
 {
     public string $status;
-    public array $options;
+    public ?Carbon $next_time;
+    public ?Carbon $prev_time;
+    public array $option_chains;
 }
 ```
 
@@ -354,29 +420,45 @@ Represents an options chain with all matching contracts.
 ### Properties
 
 - `status` (string): Response status (`"ok"` or `"no_data"`).
-- `options` (array): Array of option contracts, each containing:
+- `next_time` (Carbon|null): Next available data time (when status is `no_data`).
+- `prev_time` (Carbon|null): Previous available data time (when status is `no_data`).
+- `option_chains` (array): The option contracts grouped by expiration date. Each key is a date in `YYYY-MM-DD` format, and each value is an array of `OptionQuote` objects. Each `OptionQuote` contains:
   - `option_symbol` (string): OCC-formatted option symbol
   - `underlying` (string): Underlying ticker symbol
   - `expiration` (Carbon): Settlement value time, the moment the payout price is fixed. See [Option Expiration](/api/dates-and-times#option-expiration).
-  - `side` (string): "call" or "put"
+  - `side` (Side): `Side::CALL` or `Side::PUT`
   - `strike` (float): Strike price
-  - `bid` (float): Bid price
-  - `bid_size` (int): Bid size
+  - `first_traded` (Carbon): Date the option was first traded
+  - `dte` (int): Days to expiration
   - `ask` (float): Ask price
   - `ask_size` (int): Ask size
+  - `bid` (float): Bid price
+  - `bid_size` (int): Bid size
   - `mid` (float): Midpoint price
-  - `last` (float): Last trade price
+  - `last` (float|null): Last trade price
   - `volume` (int): Daily volume
   - `open_interest` (int): Open interest
+  - `underlying_price` (float): Price of the underlying at the time of the quote
+  - `in_the_money` (bool): Whether the option is in the money
+  - `intrinsic_value` (float): Intrinsic value
+  - `extrinsic_value` (float): Extrinsic value
+  - `implied_volatility` (float|null): Implied volatility
   - `delta` (float|null): Delta greek
   - `gamma` (float|null): Gamma greek
   - `theta` (float|null): Theta greek
   - `vega` (float|null): Vega greek
-  - `iv` (float|null): Implied volatility
   - `updated` (Carbon): Last update timestamp
 
 ### Methods
 
+- `getAllQuotes()`: Returns every `OptionQuote` in the chain as one flat array.
+- `count()`: Returns the number of contracts across all expirations.
+- `getExpirationDates()`: Returns the expiration dates in the chain (`YYYY-MM-DD` strings).
+- `getQuotesByExpiration(string $date)`: Returns the contracts for one expiration date.
+- `getCalls()`, `getPuts()`: Return only the calls or only the puts. The array keeps the keys of `getAllQuotes()`, so the first contract is not always at key `0`; use `array_values()` to number the keys from `0`.
+- `getByStrike(float $strike)`: Returns the contracts with one strike price. The array keeps the keys of `getAllQuotes()`, as with `getCalls()`.
+- `getStrikes()`: Returns the unique strike prices, sorted ascending.
+- `toQuotes()`: Returns the contracts as a [`Quotes`](/sdk/php/options/quotes) object.
 - `getCsv()`: Returns the raw CSV data (when using `Format::CSV`).
 - `getHtml()`: Returns the raw HTML data (when using `Format::HTML`).
 - `isJson()`: Returns `true` if the response contains JSON data.
