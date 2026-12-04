@@ -51,9 +51,9 @@ Fetches the option chain for a single underlying symbol.
 
   Filter by specific expiration date.
 
-- `dte` (number, optional)
+- `dte` (number | string, optional)
 
-  Filter by number of days to expiration.
+  Days to expiry. A single value limits the chain to the expiration closest to the `dte` provided. A comma-separated list (`"15,30,45"`) selects the closest expiration for each value, deduplicated. A closed range (`"0-45"`, inclusive at both ends) or a comparison operator (`">=30"`, `"<45"`) returns every expiration whose `dte` satisfies it, strict for `<` and `>`, inclusive for `<=` and `>=`; the syntax matches `strike`. Values are whole numbers of days, at most 36500. Should not be used together with `from` and `to`. Take care before combining with `weekly`, `monthly`, `quarterly`, since that will limit the expirations `dte` can return. If you are using the `date` parameter, `dte` is relative to the date provided.
 
 - `from` / `to` (string | Date, optional)
 
@@ -106,6 +106,10 @@ Fetches the option chain for a single underlying symbol.
 - `am` / `pm` (boolean, optional)
 
   Filter by AM-settled or PM-settled contracts.
+
+- `model` (`"bsm"` | `"bjs"` | `"crr"` | `"baw"`, optional)
+
+  The pricing model for `iv` and the greeks on a historical request (the `date` parameter). `"bsm"` (Black-Scholes-Merton) prices every contract. `"bjs"` (Bjerksund-Stensland 2002), `"crr"` (Cox-Ross-Rubinstein binomial tree) and `"baw"` (Barone-Adesi-Whaley) price the American contracts, and the European contracts keep `"bsm"`. If omitted, American contracts use `"bjs"` and European contracts use `"bsm"`, with broker conventions: a contract without a bid is priced from half its ask, a contract priced at or below the model's lowest price gets the greeks of an option without time value, a contract on its expiration day gets its greeks at expiration, and delta stays between -1 and 1. A named model returns its own output instead: those contracts get null values, and delta is the model's own. Requires `date`; omitting it gets a 400 from the API. Only available for paid plans: a free or trial plan, or a request without a token, gets a 402, which the SDK raises as `PaymentRequiredError`; the 400 comes back as `BadRequestError`.
 
 - [`outputFormat`](/sdk/js/settings#output-format) (optional): The format of the returned data. Alias: `format`.
 - [`dateFormat`](/sdk/js/settings#date-format) (optional): Date format. Alias: `dateformat`.
@@ -174,6 +178,28 @@ try {
     date: "2024-01-15",
     expiration: "2024-02-16",
     side: "call",
+  });
+  console.log(contracts);
+} catch (error) {
+  console.error(error);
+}
+```
+
+</TabItem>
+
+<TabItem value="Model" label="Priced With a Named Model">
+
+```typescript
+import { MarketDataClient } from "@marketdata/sdk";
+
+const client = new MarketDataClient();
+
+try {
+  // Price every contract with Black-Scholes-Merton instead of the
+  // default per-contract broker convention.
+  const contracts = await client.options.chain("AAPL", {
+    date: "2024-01-15",
+    model: "bsm",
   });
   console.log(contracts);
 } catch (error) {
