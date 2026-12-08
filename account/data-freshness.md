@@ -27,8 +27,8 @@ If you query an options endpoint at 6:33 AM ET Wednesday on a plan that provides
 
 The tables below show the freshness category for every API endpoint, by plan, and assume non-professional status. Real-time exchange data is never available to professional subscribers — see the [Notes](#notes) below. For the underlying entitlement model, see [Exchange Entitlements](/account/entitlements).
 
-:::info[Real-time stock pricing comes from `/v1/stocks/prices/`]
-[`/v1/stocks/prices/`](/api/stocks/prices) delivers Real-time stock prices with no delay on every paid plan. `/v1/stocks/quotes/`, `/v1/stocks/candles/`, and `/v1/stocks/bulkcandles/` carry the standard 15-minute exchange delay. Point your application at `/v1/stocks/prices/` when you need the current price.
+:::info[Real-time stock data]
+[`/v1/stocks/prices/`](/api/stocks/prices) delivers Real-time stock prices with no delay on every paid plan. [`/v1/stocks/quotes/`](/api/stocks/quotes) delivers Real-time quotes on Trader, Quant, and Prime (from IEX during the regular session), and carries the standard 15-minute exchange delay on Starter. `/v1/stocks/candles/` and `/v1/stocks/bulkcandles/` carry the 15-minute delay on every plan. On Starter, point your application at `/v1/stocks/prices/` when you need the current price.
 :::
 
 ### Free Forever
@@ -101,11 +101,11 @@ Real-time stock prices. Stock quotes, stock candles, and options data carry the 
 
 ### Trader
 
-Real-time stock prices and Real-time options data. Stock quotes and candles carry the 15-minute exchange delay.
+Real-time stock prices, Real-time stock quotes, and Real-time options data. Stock candles carry the 15-minute exchange delay.
 
 | Endpoint                   | Freshness   | Notes                        |
 |----------------------------|-------------|------------------------------|
-| `/v1/stocks/quotes/`       | 15m delayed |                              |
+| `/v1/stocks/quotes/`       | Real-time   | IEX entitlement              |
 | `/v1/stocks/candles/`      | 15m delayed |                              |
 | `/v1/stocks/bulkcandles/`  | 15m delayed |                              |
 | `/v1/stocks/prices/`       | Real-time   |                              |
@@ -122,7 +122,7 @@ Same freshness profile as Trader.
 
 | Endpoint                   | Freshness   | Notes                        |
 |----------------------------|-------------|------------------------------|
-| `/v1/stocks/quotes/`       | 15m delayed |                              |
+| `/v1/stocks/quotes/`       | Real-time   | IEX entitlement              |
 | `/v1/stocks/candles/`      | 15m delayed |                              |
 | `/v1/stocks/bulkcandles/`  | 15m delayed |                              |
 | `/v1/stocks/prices/`       | Real-time   |                              |
@@ -139,7 +139,7 @@ Same freshness profile as Trader and Quant.
 
 | Endpoint                   | Freshness   | Notes                        |
 |----------------------------|-------------|------------------------------|
-| `/v1/stocks/quotes/`       | 15m delayed |                              |
+| `/v1/stocks/quotes/`       | Real-time   | IEX entitlement              |
 | `/v1/stocks/candles/`      | 15m delayed |                              |
 | `/v1/stocks/bulkcandles/`  | 15m delayed |                              |
 | `/v1/stocks/prices/`       | Real-time   |                              |
@@ -154,4 +154,5 @@ Same freshness profile as Trader and Quant.
 
 - **Real-time data and professional status:** Real-time exchange data is only available to non-professional subscribers. Professional subscribers **never** receive Real-time exchange data, no matter which exchange agreements they sign. Signing an agreement does not change this, and no self-service plan changes it. Delayed / historical data access remains available, depending on the data policies of each exchange. Real-time exchange data for professional use requires direct exchange licensing — [contact our sales team](https://www.marketdata.app/contact/) to discuss it. See [Professional Status Policy](/docs/account/data-policies/professional-status/), [Exchange Entitlements](/account/entitlements), and [Professional Status Explained](https://www.marketdata.app/education/stocks/professional-status-explained/).
 - **`/v1/funds/*` freshness** is documented per fund-data type and is pending publication here. Until then, refer to the individual endpoint pages under [Funds API](/api/funds/).
-- **Stock quotes and candles carry the 15-minute exchange delay.** `/v1/stocks/quotes/`, `/v1/stocks/candles/`, and `/v1/stocks/bulkcandles/` are delayed 15 minutes on every plan under the [UTP entitlement](/account/entitlements#utp-entitlement). The delay comes from the exchange, so `mode=live` does not shorten it — see [Data Mode](/api/universal-parameters/mode).
+- **Stock candles carry the 15-minute exchange delay.** `/v1/stocks/candles/` and `/v1/stocks/bulkcandles/` are delayed 15 minutes on every plan under the [UTP entitlement](/account/entitlements#utp-entitlement), and so is `/v1/stocks/quotes/` on Starter. The delay comes from the exchange, so `mode=live` does not shorten it. See [Data Mode](/api/universal-parameters/mode).
+- **Real-time stock quotes come from IEX.** On Trader, Quant, and Prime, during the regular session, `/v1/stocks/quotes/` reads the Investors Exchange (IEX), a single exchange, so its bid and ask can differ from the national best bid and offer. See [Real-time quotes come from IEX](/api/stocks/quotes#real-time-quotes-come-from-iex).

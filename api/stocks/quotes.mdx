@@ -1,10 +1,10 @@
 ---
-title: Delayed Stock Quotes
-description: GET /v1/stocks/quotes/ returns the most recent delayed quote for one stock, or takes a symbols list to fetch delayed quotes for several in one call.
+title: Stock Quotes
+description: GET /v1/stocks/quotes/ returns the most recent quote for one stock, or takes a symbols list to fetch quotes for several in one call. Real-time from IEX on Trader and above.
 sidebar_position: 2
 ---
 
-Retrieve the most recent available delayed quote for one or more stocks.
+Retrieve the most recent available quote for one or more stocks. How fresh the quote is depends on your plan: see [Data Availability](#data-availability).
 
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
@@ -431,17 +431,26 @@ You can provide the symbol(s) in one of two ways:
 
 ### Data Availability
 
-The type of quote you receive depends on your user type and UTP entitlement. This may include a 15-minute delayed quote or historical (1 day old) quote, depending on the plan or access level. Real-time quotes are not currently available.
+The type of quote you receive depends on your plan. See [Data Freshness](/account/data-freshness) for every endpoint.
 
-| User Type        | UTP Entitlement | Quote Type             |
-|------------------|-----------------|------------------------|
-| Non-Professional | ✅              | 15-min delayed         |
-| Non-Professional | ❌              | Historical (1 day old) |
-| Professional     | Any             | Historical (1 day old) |
-| Unknown          | Any             | Historical (1 day old) |
+| Plan                                      | Quote Type             |
+|-------------------------------------------|------------------------|
+| Free Forever, Starter Trial, Trader Trial | Historical (1 day old) |
+| Starter                                   | 15-min delayed         |
+| Trader, Quant, Prime                      | Real-time              |
+
+On Starter, `mode=live` does not make a quote real-time: the 15-minute delay comes from the exchange (see [Data Mode](/api/universal-parameters/mode)). For a real-time price on every paid plan, use [Real-Time Prices](/api/stocks/prices).
+
+#### Real-time quotes come from IEX
+
+During the regular session, real-time quotes come from the Investors Exchange (IEX), a single exchange, not from all markets.
+
+- The bid and ask are the best prices on IEX. They can differ from the national best bid and offer (NBBO) that a broker shows, and the bid and ask sizes are the shares quoted on IEX.
+- When the 15-minute delayed consolidated quote or trade of a symbol is newer than the one on IEX, the response carries the delayed one. Check `updated`.
+- The IEX agreement asks you to name IEX as the source wherever you display these quotes. The attribution message is "IEX Real-Time Price and Last Sale".
 
 :::info[What are entitlements?]
-Entitlements are permissions granted by exchanges that allow access to their data. To get delayed quotes, users need to sign the [UTP agreement](/account/entitlements). [Learn more about entitlements](/account/entitlements).
+Entitlements are permissions granted by exchanges that allow access to their data. Real-time quotes come under the [IEX agreement](/account/entitlements#iex-entitlement), and delayed quotes under the [UTP agreement](/account/entitlements#utp-entitlement). [Learn more about entitlements](/account/entitlements).
 :::
 
 ### Pricing
@@ -450,5 +459,6 @@ The cost of using the stock quote API endpoint depends on the type of data you c
 
 | Data Type        | Cost Basis | Credits Required per Unit |
 |------------------|------------|---------------------------|
+| Real-Time Data   | Per symbol | 1 credit                  |
 | 15m Delayed Data | Per symbol | 1 credit                  |
 | Historical Data  | Per symbol | 1 credit                  |
