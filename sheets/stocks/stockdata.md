@@ -102,16 +102,14 @@ Entitlements are permissions granted by exchanges that allow access to their dat
 
 #### Quotes (No Date Parameters)
 
-When you use `STOCKDATA` without date parameters, it returns quote data. The type of quote you receive depends on your user type and IEX entitlement. This may include a real-time quote, a 15-minute delayed quote or historical (1 day old) quote, depending on the plan or access level. Real-time quotes are not currently available.
+When you use `STOCKDATA` without date parameters, it returns quote data. The type of quote you receive depends on your plan.
 
-| User Type        | IEX Entitlement | Quote Type             |
-|------------------|-----------------|------------------------|
-| Non-Professional | ✅              | Real-time              |
-| Non-Professional | ❌              | 15-min delayed         |
-| Professional     | ✅              | Real-time              |
-| Professional     | ❌              | Historical (1 day old) |
-| Unknown          | ✅              | Real-time              |
-| Unknown          | ❌              | Historical (1 day old) |
+| Plan                                      | Quote Type             |
+|-------------------------------------------|------------------------|
+| Free Forever, Starter Trial, Trader Trial | Historical (1 day old) |
+| Starter, Trader, Quant, Prime             | Real-time (IEX)        |
+
+Real-time quotes come from the Investors Exchange (IEX), a single exchange, not from all markets. The IEX agreement asks you to name IEX as the source wherever you display these quotes. The attribution message is "IEX Real-Time Price and Last Sale".
 
 #### Current Day Candles
 

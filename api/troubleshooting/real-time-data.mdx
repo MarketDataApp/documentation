@@ -298,6 +298,7 @@ After verifying that you're receiving delayed data, check your account status in
 - **IEX Agreement**: Required for real-time stock quotes
   - Without IEX: Non-professional users get 15-minute delayed quotes
   - Professional users do not receive real-time quotes with or without IEX. Delayed / historical access depends on the data policies of each exchange.
+  - Real-time quotes on `/v1/stocks/quotes/` also need the Trader, Quant, or Prime plan. On Starter they carry the 15-minute delay, and [`/v1/stocks/prices/`](/api/stocks/prices) is the real-time price.
 
 - **UTP Agreement**: Required for 15-minute delayed stock candles
   - Without UTP: All users get historical (1 day old) candles
@@ -772,6 +773,14 @@ await TestRealtimeDataAsync(client, "AAPL");
 - Uploaded documents don't match the name, employer or job title on your profile
 - An employer without a job title, or an incomplete home address
 - Additional verification needed for financial institution employees
+
+### Scenario 6: "I'm on Starter and my stock quotes are 15 minutes old"
+
+**What's happening**: This is expected. On Starter, `/v1/stocks/quotes/` carries the 15-minute exchange delay, and `mode=live` does not shorten it.
+
+**Solution**:
+- Use [`/v1/stocks/prices/`](/api/stocks/prices) for a real-time price. It is real-time on every paid plan.
+- Move to Trader, Quant, or Prime for real-time quotes on `/v1/stocks/quotes/`. See [Real-time quotes come from IEX](/api/stocks/quotes#real-time-quotes-come-from-iex).
 
 ## Getting Help
 

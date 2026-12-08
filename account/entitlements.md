@@ -13,13 +13,13 @@ For your obligations under these agreements, see [Exchange Agreements](/docs/acc
 ### IEX Entitlement
 - **Data Type**: Stock quotes and trades
 - **Exchange**: Investors Exchange (IEX)
-- **Benefit**: Access to stock quote and trade data
+- **Benefit**: Real-time stock quotes on `/v1/stocks/quotes/` during the regular session on the Trader plan or above, and in the Sheets `STOCKDATA` function on any paid plan
 - **Plan Requirement**: Any paid Market Data plan
 
 ### UTP Entitlement
 - **Data Type**: Consolidated UTP data (candlesticks, quotes and trades)
 - **Exchange**: Unlisted Trading Privileges (UTP) — includes NASDAQ, NYSE, and other major exchanges
-- **Benefit**: Access to 15-minute delayed intraday stock candles from major exchanges
+- **Benefit**: Access to 15-minute delayed intraday stock candles from major exchanges, and to 15-minute delayed stock quotes on the Starter plan
 - **Plan Requirement**: Any paid Market Data plan
 
 ### OPRA Entitlement
