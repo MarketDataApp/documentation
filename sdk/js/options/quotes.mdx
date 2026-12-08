@@ -44,6 +44,10 @@ Fetches quotes for one or more option contracts.
 
   A single OCC-format option symbol (e.g. `"AAPL271217C00250000"`) or an array of symbols. When you pass an array, the SDK fetches each contract concurrently and merges the results.
 
+- `model` (`"bsm"` | `"bjs"` | `"crr"` | `"baw"`, optional)
+
+  The pricing model for `iv` and the greeks on a historical request (`date`, `from` or `to`). `"bsm"` (Black-Scholes-Merton) prices every contract. `"bjs"` (Bjerksund-Stensland 2002), `"crr"` (Cox-Ross-Rubinstein binomial tree) and `"baw"` (Barone-Adesi-Whaley) price the American contracts, and the European contracts keep `"bsm"`. If omitted, American contracts use `"bjs"` and European contracts use `"bsm"`, with broker conventions: a contract without a bid is priced from half its ask, a contract priced at or below the model's lowest price gets the greeks of an option without time value, a contract on its expiration day gets its greeks at expiration, and delta stays between -1 and 1. A named model returns its own output instead: those contracts get null values, and delta is the model's own. Requires `date`, `from` or `to`; omitting all three gets a 400 from the API. Only available for paid plans: a free or trial plan, or a request without a token, gets a 402, which the SDK raises as `PaymentRequiredError`; the 400 comes back as `BadRequestError`.
+
 - [`outputFormat`](/sdk/js/settings#output-format) (optional): The format of the returned data. Alias: `format`.
 - [`dateFormat`](/sdk/js/settings#date-format) (optional): Date format. Alias: `dateformat`.
 - [`columns`](/sdk/js/settings#columns) (optional): Columns to include.
@@ -94,6 +98,53 @@ try {
   for (const q of quotes) {
     console.log(`${q.optionSymbol}: mid=${q.mid}`);
   }
+} catch (error) {
+  console.error(error);
+}
+```
+
+</TabItem>
+
+<TabItem value="CSV" label="Multiple Contracts as CSV">
+
+In CSV, several contracts resolve to one Blob: the header row once, then the rows of each contract. A contract with no data (a `404` or the API's no-data answer) adds no rows, and when no contract has data the Blob is empty and `no_data` is `true`. A contract that fails with another error rejects the whole call with that error.
+
+```typescript
+import { MarketDataClient, OutputFormat } from "@marketdata/sdk";
+
+const client = new MarketDataClient();
+
+try {
+  const pending = client.options.quotes(
+    ["AAPL271217C00250000", "AAPL271217P00250000"],
+    { outputFormat: OutputFormat.CSV },
+  );
+  if (await pending.hasData()) {
+    const filename = await pending.save("aapl_quotes.csv");
+    console.log(`CSV saved to: ${filename}`);
+  } else {
+    console.log("No data for these contracts");
+  }
+} catch (error) {
+  console.error(error);
+}
+```
+
+</TabItem>
+
+<TabItem value="Model" label="Priced With a Named Model">
+
+```typescript
+import { MarketDataClient } from "@marketdata/sdk";
+
+const client = new MarketDataClient();
+
+try {
+  const quotes = await client.options.quotes("AAPL271217C00250000", {
+    date: "2024-01-15",
+    model: "crr",
+  });
+  console.log(quotes[0]);
 } catch (error) {
   console.error(error);
 }
