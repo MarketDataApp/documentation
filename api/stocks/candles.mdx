@@ -244,10 +244,30 @@ There is no maximum date range limit on daily candles. When requesting intraday 
 
 - **extended** `boolean`
 
-  Include extended hours trading sessions when returning *intraday* candles. Daily resolutions _never_ return extended hours candles.
+  Include all trading sessions when returning *intraday* candles: overnight, pre-market, regular and post-market. `extended=true` cannot be combined with `premarket`, `regular`, `postmarket` or `overnight` — see [Trading Sessions](#trading-sessions). Daily, weekly, monthly and yearly resolutions _never_ return extended hours candles.
 
   - Daily candles default: `false`.
   - Intraday candles default: `false`.
+
+- **premarket** `boolean`
+
+  Include the pre-market session (4:00 AM to 9:30 AM ET) in *intraday* candles. Defaults to `false`.
+
+- **regular** `boolean`
+
+  Include the regular session (9:30 AM to 4:00 PM ET, or to the early close) in *intraday* candles. Set `regular=false` to return only the other sessions that you select. Defaults to `true`.
+
+- **postmarket** `boolean`
+
+  Include the post-market session (4:00 PM to 8:00 PM ET, or from the early close to 5:00 PM ET) in *intraday* candles. Defaults to `false`.
+
+- **overnight** `boolean`
+
+  Include the overnight session (9:00 PM to 4:00 AM ET) in *intraday* candles. Defaults to `false`.
+
+:::caution[`extended=true` now includes the overnight session]
+Since December 2026, `extended=true` returns the overnight session too. The intraday candles of a trading date start at 9:00 PM ET on the calendar day before it (Sunday for Monday), not at 4:00 AM ET. To get the previous behavior, use `premarket=true&postmarket=true` in place of `extended=true`.
+:::
 
 - **adjustsplits** `boolean`
 
@@ -311,6 +331,49 @@ Both rejected intraday combinations return:
 
 ```json
 {"s":"error","errmsg":"adjustdividends=true is not supported for intraday candles. Dividend adjustment is only available for daily resolutions."}
+```
+
+### Trading Sessions
+
+Intraday candles can include up to four sessions. With no session parameter, a request returns the regular session only.
+
+| Session     | Hours (ET)                     | Parameter    | No parameter | `extended=true` |
+|-------------|--------------------------------|--------------|--------------|-----------------|
+| Overnight   | 9:00 PM (day before) – 4:00 AM | `overnight`  | Excluded     | Included        |
+| Pre-market  | 4:00 AM – 9:30 AM              | `premarket`  | Excluded     | Included        |
+| Regular     | 9:30 AM – 4:00 PM              | `regular`    | Included     | Included        |
+| Post-market | 4:00 PM – 8:00 PM              | `postmarket` | Excluded     | Included        |
+
+No session trades from 8:00 PM to 9:00 PM ET. On an early-close day the regular session ends at 1:00 PM ET and the post-market session ends at 5:00 PM ET. Daily, weekly, monthly and yearly candles always hold the regular session only.
+
+**Trading dates.** The overnight session belongs to the trading date that follows it: the session of Monday starts on Sunday at 9:00 PM ET. When the overnight session is selected (`overnight=true` or `extended=true`), a date-only `from` or `to` (for example `2026-12-07`) selects trading dates, so `from=2026-12-07` includes the candles from Sunday 9:00 PM ET. A full timestamp stays an exact instant.
+
+**Candle start times.** Each group of adjacent sessions starts its own candles. With `overnight=true`, hourly candles start at 9:30 AM, 10:30 AM, … for the regular session and at 9:00 PM, 10:00 PM, … for the overnight session. With `extended=true`, the four sessions are one group, so hourly candles start at 9:00 PM, 10:00 PM, … through 7:00 PM.
+
+For example, this request returns the hourly candles of the regular session and the overnight session of December 7, 2026:
+
+```
+https://api.marketdata.app/v1/stocks/candles/1H/AAPL/?from=2026-12-07&to=2026-12-07&overnight=true
+```
+
+The following requests are rejected with an HTTP 400:
+
+| Request                                                                                                        | Result      |
+|----------------------------------------------------------------------------------------------------------------|-------------|
+| `extended=true` with any of `premarket`, `regular`, `postmarket`, `overnight` (also when its value is `false`) | ❌ HTTP 400 |
+| `premarket`, `regular`, `postmarket` or `overnight` with a daily, weekly, monthly or yearly resolution         | ❌ HTTP 400 |
+| `regular=false` with no other session selected                                                                 | ❌ HTTP 400 |
+
+```json
+{"s":"error","errmsg":"extended=true cannot be combined with premarket, regular, postmarket or overnight. extended=true selects all four sessions."}
+```
+
+```json
+{"s":"error","errmsg":"premarket, regular, postmarket and overnight are only valid for intraday resolutions. Daily, weekly, monthly and yearly candles take extended only."}
+```
+
+```json
+{"s":"error","errmsg":"No session selected. Set at least one of premarket, regular, postmarket or overnight to true."}
 ```
 
 ## Response Attributes

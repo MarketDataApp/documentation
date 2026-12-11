@@ -283,7 +283,7 @@ There is no application-level cap on the number of symbols, but the HTTP request
 
   Control the inclusion of extended hours data in the price output. Defaults to `true` if omitted. 
 
-  - When set to `true`, the most recent price is always returned, without regard to whether the market is open for primary trading or extended hours trading.
+  - When set to `true`, the most recent price is always returned, without regard to whether the market is open for primary trading or extended hours trading. Extended hours include the pre-market, post-market and overnight (9:00 PM to 4:00 AM ET) sessions. Outside the primary trading session the price is 15 minutes delayed — see [Data Availability](#data-availability).
   - When set to `false`, only prices from the primary trading session are returned. When the market is closed or in extended hours, a historical price from the last closing bell of the primary trading session is returned instead of an extended hours price. 
 
 </TabItem>
@@ -347,11 +347,21 @@ There is no application-level cap on the number of symbols, but the HTTP request
 
 ### Data Availability
 
-This endpoint is available to all users and does not require any exchange entitlements. All users receive real-time prices regardless of their plan or access level. **Cached, delayed, and historical data are not available on this endpoint - only real-time prices are provided.**
+This endpoint is available to all users and does not require any exchange entitlements. All users receive real-time prices during the primary trading session (9:30 AM to 4:00 PM ET) regardless of their plan or access level.
 
-| User Type | Exchange Entitlement | Price Type |
-|-----------|----------------------|------------|
-| All Users | Not Required         | Real-time  |
+:::caution[Real-time prices are for the primary trading session only]
+In the pre-market, post-market and overnight sessions, a request with `extended=true` (the default) and no [`mode`](/api/universal-parameters/mode) returns 15-minute delayed prices. The same request with `mode=live` returns an HTTP 400:
+
+```json
+{"s":"error","errmsg":"This endpoint only returns live quotes during the regular session. Use delayed mode for extended session quotes."}
+```
+
+To fix it, remove `mode` or set `mode=delayed`. Set `extended=false` if you want the last closing price of the primary trading session instead.
+:::
+
+| User Type | Exchange Entitlement | Primary Session | Pre-market, Post-market, Overnight |
+|-----------|----------------------|-----------------|------------------------------------|
+| All Users | Not Required         | Real-time       | 15-min delayed                     |
 
 ### Pricing
 
@@ -361,5 +371,5 @@ The cost of using the stock prices API endpoint is 1 credit per symbol.
 |-----------------|---------------|---------------------------|
 | Real-Time Data  | Per symbol    | 1 credit                  |
 | Cached Data     | Not available | N/A                       |
-| Delayed Data    | Not available | N/A                       |
+| Delayed Data    | Per symbol    | 1 credit                  |
 | Historical Data | Not available | N/A                       |
