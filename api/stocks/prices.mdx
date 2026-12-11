@@ -317,6 +317,7 @@ There is no application-level cap on the number of symbols, but the HTTP request
 :::note
   - When the market is open for primary trading, **change** and **changepct** are always calculated using the current midpoint price and the last primary session close. When the market is closed or in extended hours, this criteria is also used as long as `extended` is omitted or set to `true`.
   - When `extended` is set to `false`, and the market is closed or in extended hours, prices from extended hours are not considered. The values for **change** and **changepct** will be calculated using the last two closing prices instead.
+  - With `extended` omitted or set to `true`, the reference close follows the trading date. A new trading date starts at 8:00 PM ET, and the 15-minute delayed price shows it from 8:15 PM ET. From that time, **change** and **changepct** use the close of the primary session that ended before it. For example, from Monday 8:15 PM ET they use Monday's close. Friday evening, Saturday and Sunday before 8:00 PM ET keep Friday's values.
 :::
 
 - **updated** `array[date]`
