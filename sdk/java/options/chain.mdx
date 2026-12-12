@@ -27,7 +27,10 @@ OptionsChainRequest.builder(String symbol)
 
     // Expiration selection (sealed ExpirationFilter — pick one):
     .expirationFilter(ExpirationFilter.onDate(LocalDate date))
-    .expirationFilter(ExpirationFilter.dte(int days))          // days-to-expiration
+    .expirationFilter(ExpirationFilter.dte(int days))                    // days-to-expiration
+    .expirationFilter(ExpirationFilter.dteList(int... days))             // e.g. 15,30,45
+    .expirationFilter(ExpirationFilter.dteRange(int minDays, int maxDays)) // closed range, e.g. 0-45
+    .expirationFilter(ExpirationFilter.dteComparison(StrikeFilter.Operator op, int days)) // e.g. >=30
     .expirationFilter(ExpirationFilter.between(LocalDate from, LocalDate to))
     .expirationFilter(ExpirationFilter.all())                  // every expiration
     // (if omitted, the API narrows to the front month)
@@ -35,6 +38,7 @@ OptionsChainRequest.builder(String symbol)
     // Strike selection (sealed StrikeFilter — pick one):
     .strikeFilter(StrikeFilter.exact(double price))
     .strikeFilter(StrikeFilter.range(double min, double max))
+    .strikeFilter(StrikeFilter.comparison(StrikeFilter.Operator op, double price))
 
     // Additive filters:
     .side(OptionSide.CALL)              // CALL or PUT
@@ -44,8 +48,32 @@ OptionsChainRequest.builder(String symbol)
     .minOpenInterest(long oi)
     .minVolume(long vol)
     .date(LocalDate date)               // historical chain
+    .model(PricingModel model)          // BSM / BJS / CRR / BAW / DEFAULT — pricing model of iv and the Greeks; requires date, paid plans only
     .build()
 ```
+
+#### Pricing model (`model`)
+
+`model(PricingModel)` sets the pricing model of the implied volatility and the Greeks on a
+historical request (`date`). Paid plans only. Without a model, American-style contracts use
+Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton.
+
+| Value                  | Wire value | Prices                                                              |
+|------------------------|------------|---------------------------------------------------------------------|
+| `PricingModel.BSM`     | `bsm`      | Black-Scholes-Merton for every contract.                            |
+| `PricingModel.BJS`     | `bjs`      | Bjerksund-Stensland for American-style contracts.                   |
+| `PricingModel.CRR`     | `crr`      | Cox-Ross-Rubinstein (a binomial tree) for American-style contracts. |
+| `PricingModel.BAW`     | `baw`      | Barone-Adesi-Whaley for American-style contracts.                   |
+| `PricingModel.DEFAULT` | `default`  | The default models, the same as no model.                           |
+
+With `BJS`, `CRR` or `BAW`, European-style contracts use Black-Scholes-Merton.
+
+The API rejects these requests. The SDK throws `BadRequestError` for each of them, and
+`getStatusCode()` tells them apart:
+
+- `402 Payment Required` on a free or trial plan, or without a token (also for the demo symbol AAPL).
+- `400 Bad Request` on a current chain (no `date`).
+- `400 Bad Request` for an unknown model name. The `PricingModel` enum cannot send one.
 
 #### Returns {/* #optionquote */}
 
@@ -77,6 +105,7 @@ import com.marketdata.sdk.options.ExpirationFilter;
 import com.marketdata.sdk.options.OptionQuote;
 import com.marketdata.sdk.options.OptionSide;
 import com.marketdata.sdk.options.OptionsChainRequest;
+import com.marketdata.sdk.options.PricingModel;
 import com.marketdata.sdk.options.StrikeFilter;
 import java.util.List;
 
@@ -101,6 +130,32 @@ try (MarketDataClient client = new MarketDataClient()) {
           .expirationFilter(ExpirationFilter.dte(45))
           .strikeFilter(StrikeFilter.range(150, 250))
           .side(OptionSide.CALL)
+          .build());
+
+  // dte's other forms: a comma-separated list, a closed range, and a comparison — the same
+  // syntax as strike's range()/comparison(). The range is inclusive at both ends. LT (<) and
+  // GT (>) are strict and exclude the boundary day; LTE (<=) and GTE (>=) include it.
+  var dteList = client.options().chain(
+      OptionsChainRequest.builder("AAPL")
+          .expirationFilter(ExpirationFilter.dteList(15, 30, 45))
+          .build());
+  var dteRange = client.options().chain(
+      OptionsChainRequest.builder("AAPL")
+          .expirationFilter(ExpirationFilter.dteRange(0, 45))
+          .build());
+  var dteComparison = client.options().chain(
+      OptionsChainRequest.builder("AAPL")
+          .expirationFilter(ExpirationFilter.dteComparison(StrikeFilter.Operator.GTE, 30))
+          .build());
+
+  // Pricing model on a historical chain — model requires date and a paid plan.
+  var priced = client.options().chain(
+      OptionsChainRequest.builder("AAPL")
+          .date(java.time.LocalDate.of(2023, 1, 10))
+          .expirationFilter(ExpirationFilter.onDate(java.time.LocalDate.of(2023, 1, 20)))
+          .strikeFilter(StrikeFilter.exact(150))
+          .side(OptionSide.PUT)
+          .model(PricingModel.CRR)
           .build());
 }
 ```

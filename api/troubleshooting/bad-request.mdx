@@ -46,6 +46,8 @@ Examples:
 - Sending a malformed date
 - Sending an unsupported enum/value for a parameter
 - Sending a value outside allowed bounds
+- Sending a parameter combination that the endpoint does not allow, for example `extended=true` together with `overnight=true` on [stock candles](/api/stocks/candles#trading-sessions)
+- Sending `mode=live` for a stock price outside the regular session — see [Data Mode](/api/universal-parameters/mode#live-mode)
 
 Fast check:
 

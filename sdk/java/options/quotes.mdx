@@ -35,6 +35,7 @@ OptionsQuoteRequest.builder(String optionSymbol)
     .from(LocalDate from)        // date range
     .to(LocalDate to)
     .countback(int n)
+    .model(PricingModel model)   // BSM / BJS / CRR / BAW / DEFAULT — pricing model of iv and the Greeks; requires date, from or to, paid plans only
     .build()
 
 // Multiple contracts (fan-out)
@@ -45,8 +46,27 @@ OptionsQuotesRequest.builder(String first, String... rest)
     .from(LocalDate from)
     .to(LocalDate to)
     .countback(int n)
+    .model(PricingModel model)   // applied to every symbol
     .build()
 ```
+
+#### Pricing model (`model`)
+
+`model(PricingModel)` sets the pricing model of the implied volatility and the Greeks on a
+historical request. Paid plans only. Both request types have it; the multi-symbol
+`OptionsQuotesRequest` applies it to every symbol. The values are the same as on
+[`chain`](/sdk/java/options/chain#pricing-model-model), and without a model American-style contracts use
+Bjerksund-Stensland and European-style contracts use Black-Scholes-Merton.
+
+A request with a model needs `date`, `from` or `to`. `countback` with `to` is fine; `countback`
+without `to` gets a 400.
+
+The API rejects these requests. The SDK throws `BadRequestError` for each of them, and
+`getStatusCode()` tells them apart:
+
+- `402 Payment Required` on a free or trial plan, or without a token (also for an AAPL contract, the demo symbol).
+- `400 Bad Request` on a current quote (no `date`, `from` or `to`).
+- `400 Bad Request` for an unknown model name. The `PricingModel` enum cannot send one.
 
 #### Returns
 
@@ -62,6 +82,7 @@ import com.marketdata.sdk.MarketDataClient;
 import com.marketdata.sdk.options.OptionQuote;
 import com.marketdata.sdk.options.OptionsQuoteRequest;
 import com.marketdata.sdk.options.OptionsQuotesRequest;
+import com.marketdata.sdk.options.PricingModel;
 
 try (MarketDataClient client = new MarketDataClient()) {
 
@@ -76,6 +97,21 @@ try (MarketDataClient client = new MarketDataClient()) {
       OptionsQuotesRequest.of("AAPL271217C00300000", "AAPL271217C00310000"));
   quotes.forEach((sym, resp) ->
       System.out.println(sym + " → " + resp.values().size() + " row(s)"));
+
+  // Pricing model on a historical quote — model requires date, from or to, and a paid plan.
+  OptionQuote priced = client.options()
+      .quote(OptionsQuoteRequest.builder("AAPL271217C00250000")
+          .date(java.time.LocalDate.of(2025, 1, 2))
+          .model(PricingModel.CRR)
+          .build())
+      .values().get(0);
+
+  // Same pricing model, applied to every symbol in a multi-contract fan-out.
+  var pricedQuotes = client.options().quotes(
+      OptionsQuotesRequest.builder("AAPL271217C00250000", "AAPL271217P00250000")
+          .date(java.time.LocalDate.of(2025, 1, 2))
+          .model(PricingModel.CRR)
+          .build());
 }
 ```
 

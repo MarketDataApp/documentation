@@ -91,7 +91,7 @@ Real-time stock prices. Stock quotes, stock candles, and options data carry the 
 | `/v1/stocks/quotes/`       | 15m delayed |                              |
 | `/v1/stocks/candles/`      | 15m delayed |                              |
 | `/v1/stocks/bulkcandles/`  | 15m delayed |                              |
-| `/v1/stocks/prices/`       | Real-time   |                              |
+| `/v1/stocks/prices/`       | Real-time   | Regular session only         |
 | `/v1/options/quotes/`      | 15m delayed |                              |
 | `/v1/options/chain/`       | 15m delayed |                              |
 | `/v1/options/expirations/` | Real-time   | Contract metadata            |
@@ -108,7 +108,7 @@ Real-time stock prices and Real-time options data. Stock quotes and candles carr
 | `/v1/stocks/quotes/`       | 15m delayed |                              |
 | `/v1/stocks/candles/`      | 15m delayed |                              |
 | `/v1/stocks/bulkcandles/`  | 15m delayed |                              |
-| `/v1/stocks/prices/`       | Real-time   |                              |
+| `/v1/stocks/prices/`       | Real-time   | Regular session only         |
 | `/v1/options/quotes/`      | Real-time   | OPRA entitlement             |
 | `/v1/options/chain/`       | Real-time   | OPRA entitlement             |
 | `/v1/options/expirations/` | Real-time   | Contract metadata            |
@@ -125,7 +125,7 @@ Same freshness profile as Trader.
 | `/v1/stocks/quotes/`       | 15m delayed |                              |
 | `/v1/stocks/candles/`      | 15m delayed |                              |
 | `/v1/stocks/bulkcandles/`  | 15m delayed |                              |
-| `/v1/stocks/prices/`       | Real-time   |                              |
+| `/v1/stocks/prices/`       | Real-time   | Regular session only         |
 | `/v1/options/quotes/`      | Real-time   | OPRA entitlement             |
 | `/v1/options/chain/`       | Real-time   | OPRA entitlement             |
 | `/v1/options/expirations/` | Real-time   | Contract metadata            |
@@ -142,7 +142,7 @@ Same freshness profile as Trader and Quant.
 | `/v1/stocks/quotes/`       | 15m delayed |                              |
 | `/v1/stocks/candles/`      | 15m delayed |                              |
 | `/v1/stocks/bulkcandles/`  | 15m delayed |                              |
-| `/v1/stocks/prices/`       | Real-time   |                              |
+| `/v1/stocks/prices/`       | Real-time   | Regular session only         |
 | `/v1/options/quotes/`      | Real-time   | OPRA entitlement             |
 | `/v1/options/chain/`       | Real-time   | OPRA entitlement             |
 | `/v1/options/expirations/` | Real-time   | Contract metadata            |
@@ -155,3 +155,4 @@ Same freshness profile as Trader and Quant.
 - **Real-time data and professional status:** Real-time exchange data is only available to non-professional subscribers. Professional subscribers **never** receive Real-time exchange data, no matter which exchange agreements they sign. Signing an agreement does not change this, and no self-service plan changes it. Delayed / historical data access remains available, depending on the data policies of each exchange. Real-time exchange data for professional use requires direct exchange licensing — [contact our sales team](https://www.marketdata.app/contact/) to discuss it. See [Professional Status Policy](/docs/account/data-policies/professional-status/), [Exchange Entitlements](/account/entitlements), and [Professional Status Explained](https://www.marketdata.app/education/stocks/professional-status-explained/).
 - **`/v1/funds/*` freshness** is documented per fund-data type and is pending publication here. Until then, refer to the individual endpoint pages under [Funds API](/api/funds/).
 - **Stock quotes and candles carry the 15-minute exchange delay.** `/v1/stocks/quotes/`, `/v1/stocks/candles/`, and `/v1/stocks/bulkcandles/` are delayed 15 minutes on every plan under the [UTP entitlement](/account/entitlements#utp-entitlement). The delay comes from the exchange, so `mode=live` does not shorten it — see [Data Mode](/api/universal-parameters/mode).
+- **Real-time stock prices are for the regular session.** `/v1/stocks/prices/` returns Real-time prices from 9:30 AM to 4:00 PM ET. In the pre-market, post-market and overnight sessions it returns 15-minute delayed prices — see [Real-Time Prices](/api/stocks/prices#data-availability).

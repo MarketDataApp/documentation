@@ -54,9 +54,24 @@ new OptionsChainRequest(string symbol)
     MinOpenInterest = long, MinVolume = long,
 
     Side = OptionSide.Call | OptionSide.Put,
-    Date = DateOnly                      // historical chain as of this date
+    Date = DateOnly,                     // historical chain as of this date
+    Model = PricingModel                 // pricing model for a historical (Date) request — see below
 }
 ```
+
+### PricingModel
+
+Overrides the pricing model used for `iv` and the greeks on a historical (`Date`) request:
+
+```csharp
+PricingModel.Bsm     // Black-Scholes-Merton — prices every contract, American or European
+PricingModel.Bjs     // Bjerksund-Stensland 2002 — American contracts; European contracts keep Bsm
+PricingModel.Crr     // Cox-Ross-Rubinstein binomial tree — American contracts; European contracts keep Bsm
+PricingModel.Baw     // Barone-Adesi-Whaley — American contracts; European contracts keep Bsm
+PricingModel.Default // the default models, the same as omitting Model
+```
+
+Omitting `Model` applies the API's own broker-convention default per contract (American contracts use `Bjs`, European contracts use `Bsm`); `PricingModel.Default` asks for the same thing explicitly. Setting it requires `Date` and a paid plan: the API returns a 400 without a historical date, and a 402 on a plan that does not include it.
 
 ### ExpirationFilter
 
@@ -65,9 +80,16 @@ A typed value for the `expiration` parameter:
 ```csharp
 ExpirationFilter.ForDate(DateOnly date)                // one exact expiration
 ExpirationFilter.ForDte(int days)                      // the expiration closest to N days out
+ExpirationFilter.ForDteExpression(string expression)   // dte as a raw expression: see below
 ExpirationFilter.ForRange(DateOnly from, DateOnly to)  // every expiration in a window
 ExpirationFilter.ForMonthYear(int year, int month)     // all expirations in a month
 ```
+
+`ForDteExpression` sends the string as-is for the `dte` query parameter. It accepts:
+
+- a comma-separated list of day counts (`"15,30,45"`) — the closest expiration for each value, deduplicated
+- a closed range (`"0-45"`) — every expiration whose dte falls within the bounds, inclusive
+- a comparison against a threshold, using the same operators as `StrikeFilter.ForComparison` (`">=30"`, `"<45"`) — `<` and `>` exclude the boundary value, `<=` and `>=` include it, same as `StrikeFilter.ComparisonOperator.Lt`/`Gt` versus `Lte`/`Gte`
 
 ### StrikeFilter
 

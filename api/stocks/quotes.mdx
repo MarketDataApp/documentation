@@ -335,7 +335,7 @@ You can provide the symbol(s) in one of two ways:
 
   Control the inclusion of extended hours data in the quote output. Defaults to `true` if omitted. 
 
-  - When set to `true`, the most recent quote is always returned, without regard to whether the market is open for primary trading or extended hours trading.
+  - When set to `true`, the most recent quote is always returned, without regard to whether the market is open for primary trading or extended hours trading. Extended hours include the pre-market, post-market and overnight (9:00 PM to 4:00 AM ET) sessions.
   - When set to `false`, only quotes from the primary trading session are returned. When the market is closed or in extended hours, a historical quote from the last closing bell of the primary trading session is returned instead of an extended hours quote. 
 
 </TabItem>
@@ -389,6 +389,11 @@ You can provide the symbol(s) in one of two ways:
 :::note
   - When the market is open for primary trading, **change** and **changepct** are always calculated using the last traded price and the last primary session close. When the market is closed or in extended hours, this criteria is also used as long as `extended` is omitted or set to `true`.
   - When `extended` is set to `false`, and the market is closed or in extended hours, quotes from extended hours are not considered. The values for **change** and **changepct** will be calculated using the last two closing prices instead.
+  - With `extended` omitted or set to `true`, the reference close follows the trading date. A new trading date starts at 8:00 PM ET, and the 15-minute delayed quote shows it from 8:15 PM ET. From that time, **change** and **changepct** compare the last trade with the close of the primary session that ended before it. For example, from Monday 8:15 PM ET they use Monday's close.
+  - From 8:15 PM ET until the delayed quote shows the overnight session at 9:15 PM ET, the last trade is that close, so **change** and **changepct** are 0. After that, the last trade is the most recent trade of the post-market or overnight session.
+  - Friday evening, Saturday and Sunday before 8:00 PM ET have no new trading date, so **change** and **changepct** keep Friday's values. From Sunday 8:15 PM ET the reference is Friday's close.
+  - The evening before a midweek market holiday keeps the values of the last session, as on Friday. The evening of the holiday starts the next trading date, as on Sunday.
+  - If the reference close is not available, **change** and **changepct** are `null`.
 :::
 
 - **52weekHigh** `array[number]`
@@ -401,7 +406,7 @@ You can provide the symbol(s) in one of two ways:
 
 - **volume** `array[number]`
 
-  The number of shares traded during the current session.
+  The number of shares traded during the current session. In the overnight and pre-market sessions, with `extended` omitted or set to `true`, this is the volume of the new trading date. The count starts again with the first trade of the overnight session, which opens at 9:00 PM ET. It is not the volume of the primary session that ended before it.
 
 - **updated** `array[date]`
 
