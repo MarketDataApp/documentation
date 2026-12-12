@@ -1,7 +1,7 @@
 ---
 title: Account Deletion
 sidebar_position: 8
-description: Delete your Market Data account yourself from the Customer Dashboard.
+description: Delete your Market Data account yourself from the Customer Dashboard, with the steps, the subscription rule, and what to do before you delete.
 ---
 
 ## Overview
