@@ -266,7 +266,7 @@ There is no maximum date range limit on daily candles. When requesting intraday 
   Include the overnight session (9:00 PM to 4:00 AM ET) in *intraday* candles. Defaults to `false`.
 
 :::caution[`extended=true` now includes the overnight session]
-Since December 2026, `extended=true` returns the overnight session too. The intraday candles of a trading date start at 9:00 PM ET on the calendar day before it (Sunday for Monday), not at 4:00 AM ET. To get the previous behavior, use `premarket=true&postmarket=true` in place of `extended=true`.
+`extended=true` returns the overnight session too. The intraday candles of a trading date start at 9:00 PM ET on the calendar day before it (Sunday for Monday), not at 4:00 AM ET. To get the previous behavior, use `premarket=true&postmarket=true` in place of `extended=true`.
 :::
 
 - **adjustsplits** `boolean`

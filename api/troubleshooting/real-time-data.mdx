@@ -33,7 +33,7 @@ The API response includes an `updated` field (or `date` field in some endpoints)
 
 ### Outside the Regular Session
 
-Stock quotes and stock prices are 15 minutes delayed in the pre-market, post-market and overnight sessions on every plan. This is not an account problem, and no agreement changes it. In these sessions a stock quote or price request with `mode=live` returns [400 Bad Request](/api/troubleshooting/bad-request) instead of delayed data — see [Data Mode](/api/universal-parameters/mode#live-mode). Run the checks below during the regular session (9:30 AM to 4:00 PM ET).
+Stock quotes and stock prices are 15 minutes delayed in the pre-market, post-market and overnight sessions on every paid plan. This is not an account problem, and no agreement changes it. In these sessions a stock price request with `mode=live` returns [400 Bad Request](/api/troubleshooting/bad-request) instead of delayed data — see [Data Mode](/api/universal-parameters/mode#live-mode). Run the checks below during the regular session (9:30 AM to 4:00 PM ET).
 
 ## Diagnosing the Issue
 

@@ -90,8 +90,6 @@ When you are looking for a single price for a stock, depending on what data you 
 | `=STOCKDATA("AAPL", "LAST")`  | Last trade of the regular session       | Last trade of the extended session       | Last trade of the previous extended session   |
 | `=STOCKDATA("AAPL", "MID")`   | Midpoint bid/ask of the regular session | Midpoint bid/ask of the extended session | No data                                       |
 
-The extended session includes the pre-market, post-market and overnight (9:00 PM to 4:00 AM ET) sessions. Quotes from the extended session are 15 minutes delayed.
-
 ## Usage Information
 
 ### Data Availability

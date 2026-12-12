@@ -22,10 +22,10 @@ The `live` mode returns real-time data, providing the most current market inform
 `mode=live` returns the freshest data your entitlements allow. It does not shorten an exchange-imposed delay. See [Data Freshness](/docs/account/data-freshness/) for the freshness of each endpoint.
 :::
 
-:::caution[Stock quotes and prices: live data is for the regular session only]
-Live stock quotes and [stock prices](/api/stocks/prices) exist only for the regular session (9:30 AM to 4:00 PM ET). In the pre-market, post-market and overnight sessions:
+:::caution[Stock prices: live data is for the regular session only]
+Live [stock prices](/api/stocks/prices) exist only for the regular session (9:30 AM to 4:00 PM ET). On a paid plan, in the pre-market, post-market and overnight sessions:
 
-- A request with no `mode` is served as `mode=delayed`.
+- A stock price request with no `mode` is served as `mode=delayed`.
 - A request with `mode=live` or `mode=cached` returns [400 Bad Request](/api/troubleshooting/bad-request).
 
 Remove `mode` or set `mode=delayed` to get extended session data, or set `extended=false` to get the last regular close.
