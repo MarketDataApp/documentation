@@ -10,7 +10,7 @@ For a full explanation of how the exchanges define professional status and how t
 
 ## Professional Subscribers and Real-Time Data
 
-Professional subscribers never receive real-time exchange data on a self-service plan, no matter which exchange agreements they sign. Signing an agreement does not change this, and neither does upgrading your plan. Delayed / historical data access remains available, depending on the data policies of each exchange.
+Professional subscribers never receive real-time exchange data from the API on a self-service plan, no matter which exchange agreements they sign. Signing an agreement does not change this, and neither does upgrading your plan. The one exception is Google Sheets: professional subscribers who have signed the IEX agreement get [real-time IEX stock quotes](/docs/sheets/stocks/stockdata/#quotes-no-date-parameters) there. Delayed / historical data access remains available, depending on the data policies of each exchange.
 
 Real-time exchange data for professional use requires **direct exchange licensing**, which Market Data arranges individually. [Contact our sales team](https://www.marketdata.app/contact/) to discuss exchange licensing for your use case. All real-time data requests from professional subscribers go through the sales team.
 

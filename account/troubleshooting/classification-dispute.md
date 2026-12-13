@@ -61,7 +61,7 @@ We will review the information and update your classification if the evidence su
 
 If your use case or job function does qualify as professional under exchange rules, your options are:
 
-- **License real-time exchange data directly.** Professional subscribers never receive real-time exchange data on a self-service plan, no matter which agreements they sign. Real-time access for professional use requires direct exchange licensing, which Market Data arranges individually. [Contact our sales team](https://www.marketdata.app/contact/) to discuss it.
+- **License real-time exchange data directly.** Professional subscribers never receive real-time exchange data from the API on a self-service plan, no matter which agreements they sign. The one exception is Google Sheets: professional subscribers who have signed the IEX agreement get [real-time IEX stock quotes](/docs/sheets/stocks/stockdata/#quotes-no-date-parameters) there. Real-time access for professional use requires direct exchange licensing, which Market Data arranges individually. [Contact our sales team](https://www.marketdata.app/contact/) to discuss it.
 - **Continue with delayed or historical data.** If you are not eligible for non-professional real-time data, you can still use Market Data to access delayed or historical data based on each exchange's policies.
 - **Cancel your subscription** if the pricing does not work for you. See [Cancellations](/docs/account/cancellations/).
 
