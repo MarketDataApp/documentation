@@ -34,7 +34,7 @@ Market Data is required by the stock and options exchanges to verify the identit
 
 When fields are missing or contain placeholder values, we cannot complete this verification and your account remains in a pending state. See [Account Verification Policy](/docs/account/data-policies/account-verification/) for full details.
 
-Completing your profile and the other onboarding steps activates real-time data only if the review classifies you as non-professional. Professional subscribers never receive real-time exchange data on a self-service plan, no matter which exchange agreements they sign. Real-time access for professional use requires direct exchange licensing — [contact our sales team](https://www.marketdata.app/contact/) to discuss it.
+Completing your profile and the other onboarding steps activates real-time data only if the review classifies you as non-professional. Professional subscribers never receive real-time exchange data from the API on a self-service plan, no matter which exchange agreements they sign. The one exception is Google Sheets: professional subscribers who have signed the IEX agreement get [real-time IEX stock quotes](/docs/sheets/stocks/stockdata/#quotes-no-date-parameters) there. Real-time access for professional use requires direct exchange licensing — [contact our sales team](https://www.marketdata.app/contact/) to discuss it.
 
 ## How to Fix
 
