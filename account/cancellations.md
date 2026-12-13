@@ -1,6 +1,6 @@
 ---
 title: Cancellations
-description: Cancel your Market Data subscription from your member page or the Billing Portal, and see what happens to unused time and how to restart later.
+description: Cancel your Market Data subscription from your member page or the Billing Portal, and see what happens to unused time and how to subscribe again later.
 sidebar_position: 9
 ---
 
@@ -31,6 +31,8 @@ When you cancel a paid subscription, you will continue to have access to Market 
 
 ## Restarting a Cancelled Subscription
 
-If your subscription has not yet expired, you may be able to restart it. Open a Billing ticket in the [Customer Dashboard](https://www.marketdata.app/dashboard/) and we'll reverse your cancellation. This will allow billing to continue and ensure uninterrupted access to Market Data. If Market Data pricing has changed, restarting an unexpired subscription will allow you to maintain your previous plan's pricing.
+A cancelled subscription cannot be restarted, even if it has not expired yet. You keep access until your renewal date, as described above, but billing does not resume.
 
-If your subscription has already expired, it cannot be restarted. Please make a new purchase and a new subscription will be created for your account. It is important to note that once a subscription has expired, any new subscription will always be made using the current pricing.
+To subscribe again, make a new purchase. A new subscription is created for your account at the current pricing. The price of your previous plan does not carry over.
+
+If you have questions about subscribing again, open a Billing ticket in the [Customer Dashboard](https://www.marketdata.app/dashboard/).
