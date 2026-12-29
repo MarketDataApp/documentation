@@ -53,11 +53,11 @@ Fetches historical candles for a single symbol.
 
 - `from` (string | Date, optional)
 
-  Start of the date range. Accepts ISO strings, Unix seconds as a string, or a `Date`.
+  Start of the date range. Accepts a `Date`, or a string with an ISO date, Unix seconds, a spreadsheet date, or a [relative date](/api/dates-and-times) that the API accepts, such as `yesterday` or `-5 days`. A number under 10000 counts days back, as in the API: `60` is 60 days back and `2025` is 2025 days back, not the year. For a year, give a full date such as `2025-01-01`.
 
 - `to` (string | Date, optional)
 
-  End of the date range. Accepts ISO strings, Unix seconds as a string, or a `Date`.
+  End of the date range, included in the result. Accepts the same forms as `from`. Default: today, unless `from` is a relative date.
 
 - `countback` (number, optional)
 
@@ -84,7 +84,8 @@ Fetches historical candles for a single symbol.
 
 ### Notes
 
-- For intraday resolutions (minute- or hour-based), date ranges longer than 365 days are split into chunks of 365 days and fetched concurrently. The API includes both the `from` and the `to` day, so each chunk starts the day after the previous one ends: every day is requested once. The individual responses are merged back into a single chronologically ordered result.
+- For intraday resolutions (minute- or hour-based), date ranges longer than 365 days are split into chunks of 365 days and fetched concurrently. The API includes both the `from` and the `to` day, so each chunk starts the day after the previous one ends: every day is requested once. The individual responses are merged back into a single chronologically ordered result. A relative `from` or `to` is sent to the API as given, in one request, and the API accepts at most one year per intraday request.
+- The API checks the dates. A `from` after `to`, or text that is not a date, rejects with `BadRequestError`.
 - Up to 50 chunks can be in flight simultaneously (sliding window, not batching).
 
 <Tabs>

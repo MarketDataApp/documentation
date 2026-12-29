@@ -316,6 +316,8 @@ For more details, see the [API Data Mode documentation](/api/universal-parameter
 | `MARKETDATA_RETRY_MAX_WAIT`     | Maximum retry wait (seconds)              | `10`                         |
 | `MARKETDATA_RETRY_FACTOR`       | Exponential backoff factor                | `2`                          |
 
+A `MARKETDATA_BASE_URL` that does not use `https:` logs a warning when the client is built, because the token could be read on the network. `localhost`, `127.0.0.1` and `[::1]` do not log it.
+
 ## Parameter Aliases
 
 For convenience, the SDK accepts both the short form used by the REST API and the camelCase TypeScript form. Both resolve to the same underlying parameter:
