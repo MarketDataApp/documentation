@@ -414,6 +414,7 @@ client.rate_limits
 |-------------|------------------------------------------------------------------|
 | 200         | Success - parse response                                         |
 | 203         | Success - non-authoritative (cached data) - parse response       |
+| 204         | Return empty/no-data response (cache miss) - do not retry        |
 | 400         | Throw `BadRequestError` - do not retry                           |
 | 401         | Throw `AuthenticationError` - **fail immediately**, do not retry |
 | 402         | Throw `PaymentRequiredError` - do not retry                      |
@@ -424,6 +425,8 @@ client.rate_limits
 | 501-599     | Retry with exponential backoff                                   |
 
 **Note on 404**: Most endpoints return 404 when no data exists (e.g., no quotes for a delisted symbol). SDKs should return an empty result object with `no_data = true` rather than throwing an exception.
+
+**Note on 204**: The API answers a `mode=cached` request that its cache cannot serve with an empty 204, at no credit cost. SDKs must return the same empty result as for a 404, and must not try to parse the empty body. The two codes mean different things: after a 204, the same request in live mode may have data; after a 404, it does not. The caller must be able to tell them apart, through the status code or a dedicated property. When one call makes several requests, a part that gets a 204 adds no rows, and the parts that have data are still returned. See [Data Mode](/api/universal-parameters/mode).
 
 **Note on 402**: Unlike 404, a 402 must never be returned as an empty or no-data result. [402: Payment Required](/api/troubleshooting/payment-required/) states that the request itself is valid — the API declined to answer it, and 402 is that refusal. Rendering it as no-data tells the caller the data does not exist, which is false, and it fails silently: there is no exception anywhere for the caller to catch. An SDK that probes a customer's history depth by walking back until the API stops answering reads a plan denial as the end of the archive, and silently truncates that customer's price history. 402 must throw.
 
@@ -619,8 +622,9 @@ response.saveToFile("/path/to/output.csv")
 response.no_data  // or response.hasData()
 ```
 
-- Indicate when a 404 response returned no data
+- Indicate when a 404 or 204 response returned no data
 - Allow callers to distinguish "no data" from errors
+- Allow callers to distinguish a 204 (not in the cache) from a 404 (no data exists), through the status code or a dedicated property
 
 #### String Conversion (Required)
 
@@ -976,7 +980,7 @@ Before accepting an SDK, verify:
 - [ ] Rate limits are tracked and exposed
 - [ ] Errors are typed with support context
 - [ ] 401 errors fail immediately (no retry)
-- [ ] 404 returns no-data response (not exception)
+- [ ] 404 and 204 return a no-data response (not exception)
 - [ ] Retries use exponential backoff (>500 only)
 - [ ] Fixed timeout policy enforced (99s request timeout; 2s connect timeout when supported)
 - [ ] Concurrency pool enforced (50 max sliding window)
@@ -997,6 +1001,7 @@ Before accepting an SDK, verify:
 - [ ] Format detection methods (isJson, isCsv, isHtml)
 - [ ] File saving capability (saveToFile)
 - [ ] No-data detection property
+- [ ] A 204 can be told apart from a 404
 - [ ] Monetary fields use the language's exact decimal type, or the language is exempt per §11.5
 - [ ] JSON decoding preserves decimal precision (no float round-trip before the model)
 - [ ] Non-monetary fields (Greeks, IV, percentages, sizes) remain float/int
