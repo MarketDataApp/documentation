@@ -78,7 +78,7 @@ Creates and configures a new `MarketDataClient` instance. This initializes the c
   Configuration object. All properties are optional:
 
   - `token` (string): The authentication token. Falls back to `MARKETDATA_TOKEN` environment variable if not provided.
-  - `baseUrl` (string): Override the API base URL. Defaults to `https://api.marketdata.app`.
+  - `baseUrl` (string): Override the API base URL. Defaults to `https://api.marketdata.app`. A URL that does not use `https:` logs a warning when the client is built, because the token could be read on the network. `localhost`, `127.0.0.1` and `[::1]` do not log it.
   - `apiVersion` (string): Override the API version. Defaults to `v1`.
   - `maxRetries` (number): Maximum retry attempts for retriable errors. Defaults to `3`.
   - `retryInitialWait` (number): Initial wait in seconds before the first retry. Defaults to `0.5`.
